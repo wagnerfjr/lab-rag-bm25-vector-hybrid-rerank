@@ -13,6 +13,9 @@ equipes brasileiras: **perguntas em português sobre documentação técnica em 
 
 Tudo o mais fica constante: corpus, chunking, perguntas, K, modelo gerador e juiz.
 
+📝 **Artigo completo:** [wagnerfjr.github.io/lab-rag-bm25-vector-hybrid-rerank](https://wagnerfjr.github.io/lab-rag-bm25-vector-hybrid-rerank/)
+(gerado de `results/*.json` por `scripts/build_site.py`).
+
 ## Resultados (v1)
 
 25 perguntas com resposta + 5 sem resposta · corpus de 135 páginas / 3.080 chunks · top-5 para o gerador.

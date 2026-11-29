@@ -21,6 +21,14 @@
 !/src/
 !/scripts/
 
+!/.github/
+/.github/*
+!/.github/workflows/
+!/site/
+/site/*
+!/site/index.html
+!/site/article.template.html
+
 !/data/
 /data/*
 !/data/raw/

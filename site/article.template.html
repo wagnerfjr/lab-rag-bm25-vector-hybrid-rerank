@@ -1,0 +1,328 @@
+<title>BM25, vetor ou híbrido?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Benchmark de 5 estratégias de recuperação para RAG com perguntas em português sobre documentação em inglês: BM25, busca vetorial, híbrido com RRF e reranking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Layout: coluna única de leitura (~68ch) com figuras que podem passar um pouco da coluna; nada de cards. */
+  :root {
+    --bg: #fbfbfa;
+    --surface: #f1f2f4;
+    --ink: #17191d;
+    --muted: #5d6470;
+    --rule: #d9dce1;
+    --accent: #1d5fd6;
+    --accent-soft: rgba(29, 95, 214, 0.12);
+    --bar: #a9afb9;
+    --good: #1f7a4d;
+    --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121418; --surface: #1b1e24; --ink: #e8eaee; --muted: #9aa2ae; --rule: #2c3038;
+      --accent: #6aa0ff; --accent-soft: rgba(106, 160, 255, 0.16); --bar: #5b626e; --good: #4cc38a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121418; --surface: #1b1e24; --ink: #e8eaee; --muted: #9aa2ae; --rule: #2c3038;
+    --accent: #6aa0ff; --accent-soft: rgba(106, 160, 255, 0.16); --bar: #5b626e; --good: #4cc38a;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); font-size: 1.125rem; line-height: 1.68;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 46rem; margin: 0 auto; padding-block: 3.5rem 5rem; }
+  .wide { margin-inline: min(-4rem, calc((46rem - 100vw) / 2 + 16px)); }
+  @media (max-width: 860px) { .wide { margin-inline: 0; } }
+
+  header.hero { display: grid; gap: 1rem; padding-bottom: 2rem; border-bottom: 1px solid var(--rule); }
+  .kicker { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 5.6vw, 3.4rem); line-height: 1.06; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+  .dek { font-size: 1.25rem; color: var(--muted); margin: 0; text-wrap: pretty; }
+  .meta { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  .meta a { color: inherit; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 2rem 0 0; }
+  .stat { background: var(--bg); padding: 1rem 1rem 1.1rem; display: grid; gap: .25rem; align-content: start; }
+  .stat b { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .86rem; line-height: 1.4; color: var(--muted); }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; margin: 3.5rem 0 1rem; text-wrap: balance; }
+  h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; margin: 2.2rem 0 .5rem; }
+  p { margin: 0 0 1.1rem; }
+  .lead { font-size: 1.2rem; }
+  strong { font-weight: 600; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  code { font-family: var(--font-mono); font-size: .86em; background: var(--surface); padding: .08em .35em; border-radius: 4px; }
+  ul, ol { padding-left: 1.3rem; margin: 0 0 1.2rem; }
+  li { margin-bottom: .45rem; }
+  li::marker { color: var(--muted); }
+
+  .tldr { background: var(--surface); border-radius: 10px; padding: 1.3rem 1.5rem .4rem; margin: 2.2rem 0; }
+  .tldr h2 { margin-top: 0; font-size: 1.3rem; }
+
+  .table-wrap { overflow-x: auto; margin: 1.4rem 0 1.6rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: .55rem .7rem; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td.best { font-weight: 600; color: var(--accent); }
+  table.text td { white-space: normal; text-align: left; vertical-align: top; }
+
+  figure { margin: 2rem 0 2.2rem; }
+  figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+  figcaption { font-size: .9rem; color: var(--muted); margin-top: .7rem; line-height: 1.5; }
+  .fig-scroll { overflow-x: auto; }
+  .fig-scroll svg { min-width: 600px; }
+
+  .callout { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1.1rem; margin: 1.6rem 0; font-size: 1.15rem; }
+  .refs li { font-size: 1rem; }
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
+
+  /* cores usadas pelos SVGs gerados */
+  .c-ink { fill: var(--ink); } .c-muted { fill: var(--muted); } .c-accent { fill: var(--accent); } .c-bar { fill: var(--bar); }
+  .s-rule { stroke: var(--rule); } .s-ink { stroke: var(--ink); } .s-muted { stroke: var(--muted); } .s-accent { stroke: var(--accent); } .s-bar { stroke: var(--bar); }
+  svg text { font-family: var(--font-mono); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<main class="page">
+  <header class="hero">
+    <div class="kicker">LAB01 · Recuperação para RAG</div>
+    <h1>BM25, vetor ou híbrido? Testei 5 estratégias de RAG com perguntas em português sobre docs em inglês</h1>
+    <p class="dek">Mesmo corpus, mesmas 30 perguntas, mesmo gerador, mesmo juiz. O que muda é só como os trechos são encontrados.</p>
+    <div class="meta">
+      <span>28 nov 2026</span>
+      <span>~15 min de leitura</span>
+      <a href="https://github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank">código e dados no GitHub ↗</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>{{BEST_NDCG}}</b><span>nDCG@10 do híbrido + reranker, o melhor</span></div>
+      <div class="stat"><b>{{ABST_BM25}} → {{ABST_RERANK}}</b><span>desistências em 25 perguntas: BM25 contra reranker</span></div>
+      <div class="stat"><b>{{RERANK_S}} s</b><span>por pergunta com o reranker pesado, sem GPU</span></div>
+      <div class="stat"><b>{{JUDGE_X}}×</b><span>mais caro avaliar do que responder</span></div>
+    </div>
+  </header>
+
+  <p class="lead" style="margin-top:2rem">Busca híbrida com reranking foi a melhor estratégia de recuperação no meu teste. Mas metade das diferenças que a tabela mostra não sobrevive a uma checagem estatística honesta, e o reranker que venceu leva {{RERANK_S}} segundos por pergunta numa VPS sem GPU.</p>
+
+  <p>Montei um laboratório para responder uma pergunta prática: <strong>num RAG em que as perguntas chegam em português e a documentação está em inglês, qual estratégia de recuperação vale a pena?</strong></p>
+
+  <section class="tldr">
+    <h2>🎯 Em 30 segundos</h2>
+    <ul>
+      <li><strong>BM25 sozinho não serve para perguntas em português sobre docs em inglês.</strong> Em duas perguntas ele devolveu <em>zero</em> resultados.</li>
+      <li><strong>Qualquer estratégia com vetor ganha do BM25 com folga</strong>, e essa diferença é estatisticamente sólida.</li>
+      <li><strong>O BM25 continua imbatível em termos exatos</strong>, como nomes de método e identificadores. É por isso que o híbrido existe.</li>
+      <li><strong>O gerador praticamente não inventou nada.</strong> Quando a recuperação falha, ele responde "não encontrado": estratégia ruim gera desistência, não alucinação.</li>
+      <li><strong>Com 25 perguntas, não dá para dizer que o híbrido é melhor que o vetor puro</strong>, nem que o reranker pesado é melhor que o leve.</li>
+      <li><strong>Avaliar custou {{JUDGE_X}} vezes mais que responder</strong>: US$ {{JUDGE_USD}} de juiz contra US$ {{GEN_USD}} de geração.</li>
+    </ul>
+  </section>
+
+  <h2>🤔 Por que fazer esse teste</h2>
+  <p>A receita que circula é "use híbrido com reranker e pronto". Eu queria ver isso num cenário que é o meu e o de muita equipe brasileira: <strong>a pessoa pergunta em português, mas a documentação que responde está em inglês.</strong> LangGraph, Ragas, pgvector, MCP, padrões de arquitetura da Microsoft: quase tudo que um time de engenharia consulta é escrito em inglês.</p>
+  <p>Esse cenário é cruel com a busca por palavras. "Como faço o grafo parar no meio da execução?" não tem nenhuma palavra em comum com uma página que fala de <code>interrupt()</code> e <em>human-in-the-loop</em>. Já perguntas com nomes exatos (<code>PostgresSaver</code>, <code>thread_id</code>, <code>plainto_tsquery</code>) atravessam o idioma intactas, e aí a busca por palavras deveria brilhar.</p>
+  <p class="callout">Regra definida antes de começar: se o BM25 resolver melhor em algum tipo de pergunta, com menos custo, isso é um resultado tão importante quanto uma vitória do híbrido.</p>
+
+  <h2>🧭 As cinco estratégias</h2>
+  <p>As cinco recebem a mesma pergunta e devolvem uma lista ordenada de trechos. Os 5 primeiros vão para o modelo que escreve a resposta. Na prática, são caminhos diferentes pelo mesmo pipeline:</p>
+
+  <figure class="wide fig-scroll">
+    <svg viewBox="0 0 920 304" role="img" aria-label="As cinco estratégias são caminhos diferentes pelo mesmo pipeline e todas entregam 5 trechos ao mesmo gerador">
+      <defs>
+        <marker id="pl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="c-muted"/></marker>
+        <marker id="pl-arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="c-accent"/></marker>
+      </defs>
+      <g fill="none" stroke-width="1.4" class="s-muted">
+        <path d="M144 152H172V82H198" marker-end="url(#pl-arrow)"/>
+        <path d="M144 152H172V222H198" marker-end="url(#pl-arrow)"/>
+        <path d="M350 82H440V123" marker-end="url(#pl-arrow)"/>
+        <path d="M350 222H440V181" marker-end="url(#pl-arrow)"/>
+      </g>
+      <g fill="none" stroke-width="1.3" stroke-dasharray="5 5" class="s-muted">
+        <path d="M275 57V32H880V123" marker-end="url(#pl-arrow)"/>
+        <path d="M275 247V274H852V181" marker-end="url(#pl-arrow)"/>
+        <path d="M470 125V100H820V123" marker-end="url(#pl-arrow)"/>
+      </g>
+      <g fill="none" stroke-width="2" class="s-accent">
+        <path d="M530 152H588" marker-end="url(#pl-arrow-acc)"/>
+        <path d="M740 152H798" marker-end="url(#pl-arrow-acc)"/>
+      </g>
+      <g font-size="12" class="c-muted">
+        <text x="560" y="25" text-anchor="middle">estratégia BM25</text>
+        <text x="645" y="93" text-anchor="middle">estratégia híbrido (sem rerank)</text>
+        <text x="560" y="292" text-anchor="middle">estratégia vetor</text>
+        <text x="665" y="198" text-anchor="middle">rerank e rerank leve</text>
+      </g>
+      <g stroke-width="1.3" fill="none" class="s-muted">
+        <rect x="16" y="127" width="128" height="50" rx="8"/>
+        <rect x="200" y="57" width="150" height="50" rx="8"/>
+        <rect x="200" y="197" width="150" height="50" rx="8"/>
+        <rect x="410" y="127" width="120" height="50" rx="8"/>
+        <rect x="800" y="127" width="104" height="50" rx="8"/>
+      </g>
+      <rect x="590" y="127" width="150" height="50" rx="8" stroke-width="2" class="s-accent" style="fill:var(--accent-soft)"/>
+      <g font-size="13" text-anchor="middle" class="c-ink">
+        <text x="80" y="148" font-weight="600">Pergunta</text><text x="80" y="165" font-size="11.5" class="c-muted">em português</text>
+        <text x="275" y="78" font-weight="600">BM25</text><text x="275" y="95" font-size="11.5" class="c-muted">palavras · 21 ms</text>
+        <text x="275" y="218" font-weight="600">Vetor (BGE-M3)</text><text x="275" y="235" font-size="11.5" class="c-muted">pgvector · ~1,3 s</text>
+        <text x="470" y="148" font-weight="600">RRF (k=60)</text><text x="470" y="165" font-size="11.5" class="c-muted">funde por posição</text>
+        <text x="665" y="148" font-weight="600">Reranker</text><text x="665" y="165" font-size="11.5" class="c-muted">top-20 · 8 a 69 s</text>
+        <text x="852" y="148" font-weight="600">top-5 →</text><text x="852" y="165" font-size="11.5" class="c-muted">gpt-6-luna</text>
+      </g>
+    </svg>
+    <figcaption>Linhas tracejadas: onde cada estratégia sai do pipeline. O BM25 e o vetor usam um ramo só; o híbrido funde os dois; as duas versões com reranker reordenam os 20 primeiros do híbrido. Todas entregam 5 trechos ao mesmo gerador.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="text">
+      <thead><tr><th>estratégia</th><th>como encontra os trechos</th><th>ponto forte</th><th>ponto fraco</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BM25</strong></td><td>conta palavras em comum, com mais peso às raras</td><td>nomes exatos, código, identificadores</td><td>não entende sinônimo nem tradução</td></tr>
+        <tr><td><strong>Vetor</strong></td><td>vetores de significado (<code>BAAI/bge-m3</code>, multilíngue) no pgvector</td><td>entende "pausar o grafo" ≈ <code>interrupt()</code></td><td>pode trocar um identificador por um parecido</td></tr>
+        <tr><td><strong>Híbrido (RRF)</strong></td><td>roda os dois e funde as listas pela posição</td><td>mais coisa relevante nos 10 primeiros</td><td>se um lado é ruído, o ruído entra</td></tr>
+        <tr><td><strong>Híbrido + rerank</strong></td><td>reordena os 20 primeiros com <code>bge-reranker-v2-m3</code></td><td>a melhor ordem final</td><td>lento sem GPU</td></tr>
+        <tr><td><strong>Híbrido + rerank leve</strong></td><td>o mesmo, com <code>mmarco-mMiniLMv2-L12</code></td><td>quase todo o ganho</td><td>um pouco menos preciso</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>O RRF explica vários resultados adiante. Cada trecho ganha 1/(60 + posição) em cada lista onde aparece, e os pontos são somados. O efeito colateral: <strong>um trecho que só uma das listas achou fica atrás de trechos medianos que aparecem nas duas.</strong> Quando o BM25 traz lixo, o híbrido pode empurrar para baixo o acerto que o vetor tinha colocado em primeiro.</p>
+  <p>O reranker lê a pergunta e cada trecho juntos e dá uma nota de relevância. É muito mais preciso e muito mais caro, porque roda o modelo uma vez para cada par pergunta–trecho.</p>
+
+  <h2>🏗️ Montando o laboratório</h2>
+  <p>O corpus final tem <strong>135 páginas de documentação oficial, divididas em 3.080 trechos</strong>, em seis temas: LangChain/LangGraph, RAG e embeddings, MCP, bancos vetoriais (pgvector, Qdrant, Weaviate), engenharia de agentes e padrões de arquitetura do Azure Architecture Center. Cada tema ficou entre 14% e 20% dos trechos.</p>
+  <p>O tamanho foi proposital. Com 20 documentos qualquer método acerta. Com 3 mil trechos de temas vizinhos, uma pergunta sobre busca híbrida no pgvector compete com páginas de busca híbrida no Qdrant e no Weaviate.</p>
+  <h3>Coletar é a parte difícil</h3>
+  <p>A maior parte do tempo foi em <strong>transformar páginas web em texto limpo</strong>:</p>
+  <ul>
+    <li>O loader original achatava a página inteira numa linha só, e o divisor de trechos nunca achava onde cortar.</li>
+    <li>As docs do LangChain repetem em cerca de 35 páginas o aviso "Connect these docs to your agent via MCP": falso positivo garantido para perguntas sobre MCP. Removi blocos que se repetem entre páginas do mesmo site.</li>
+    <li>Qdrant e Weaviate mostram cada exemplo em 7 linguagens; numa página, 66% do texto era código repetido. Mantive só Python, e o corpus caiu de 3.824 para 3.385 trechos.</li>
+    <li>71 trechos eram só um título ("## Message Flow"). São veneno para o BM25: casam com a pergunta e não têm resposta. Passei a colá-los no trecho seguinte.</li>
+  </ul>
+  <p>Depois de limpo, o corpus foi <strong>congelado em arquivos locais</strong>. Documentação muda toda semana; sem isso, o gabarito apodreceria antes do fim do teste.</p>
+  <h3>Trocar o modelo de embedding antes de começar</h3>
+  <p>O projeto começou com o <code>all-MiniLM-L6-v2</code>, o modelo leve de todo tutorial, treinado em inglês. Num teste com 6 perguntas em português, cada uma com um único trecho certo em inglês, ele acertou 4. O <code>BAAI/bge-m3</code>, multilíngue, acertou 6. Em "como o grafo guarda o estado entre uma execução e outra?", o MiniLM deu nota negativa ao trecho certo. <strong>Com ele, a busca vetorial perderia por culpa do modelo, não do método.</strong></p>
+  <h3>Onde rodou</h3>
+  <p>Numa VPS comum (4 vCPU, 8 GB, sem GPU), com o runner limitado a 2 vCPU. O limite de CPU do Docker não esconde os núcleos da máquina, e o PyTorch abria 4 threads numa cota de 2. Fixar <code>OMP_NUM_THREADS=2</code> deixou a busca vetorial <strong>6,6 vezes mais rápida</strong> (de 2,3 s para 354 ms por pergunta).</p>
+
+  <h2>📏 O gabarito: como medir sem ler 3.080 trechos</h2>
+  <p>Para qualquer métrica de recuperação, preciso saber quais trechos respondem cada pergunta. Marcar só o que <em>uma</em> estratégia encontrou enviesa tudo a favor dela.</p>
+  <div class="table-wrap">
+    <table class="text">
+      <thead><tr><th>grupo</th><th>qtd.</th><th>exemplo</th></tr></thead>
+      <tbody>
+        <tr><td>diretas</td><td>10</td><td>"Em que situações não vale a pena usar CQRS?"</td></tr>
+        <tr><td>termos exatos</td><td>10</td><td>"Para que serve o <code>thread_id</code> no config quando uso um checkpointer no LangGraph?"</td></tr>
+        <tr><td>relacionais</td><td>5</td><td>"Como se faz busca híbrida no pgvector comparado com o Qdrant?"</td></tr>
+        <tr><td>sem resposta</td><td>5</td><td>perguntas plausíveis cujo assunto não está no corpus</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Usei <strong>pooling</strong>, a técnica que a conferência TREC usa há décadas: junto os 10 primeiros trechos de cada uma das 5 estratégias e julgo só esse conjunto. Acrescentei "sementes", trechos dos documentos esperados com frases-chave da resposta. Elas salvaram três casos em que <strong>a resposta certa não apareceu no top-10 de nenhuma estratégia</strong>. Sem elas, todas pareceriam melhores do que são.</p>
+  <p>Cada trecho recebeu nota <strong>2</strong> (contém a resposta), <strong>1</strong> (ajuda, mas sozinho não responde) ou <strong>0</strong> (irrelevante, inclusive outro produto quando a pergunta restringe). O primeiro julgamento foi feito com apoio de um LLM e revisado por mim pergunta por pergunta. Tudo está no repositório, com a justificativa de cada nota.</p>
+
+  <h2>🔎 Resultado 1: a recuperação</h2>
+  <p class="lead">O híbrido com reranker teve a melhor ordem de resultados (nDCG@10 de {{BEST_NDCG}}) e pôs um trecho relevante em primeiro em 92% das perguntas. O BM25 sozinho ficou em último.</p>
+  {{TABLE_RETRIEVAL}}
+  <p><strong>Recall@K</strong> é a fração dos trechos relevantes que apareceu entre os K primeiros. <strong>MRR</strong> mede quão cedo vem o primeiro relevante. <strong>nDCG@10</strong> dá nota à ordem dos 10 primeiros, premiando trechos nota 2 no topo; se for olhar uma só, olhe essa.</p>
+  {{CHART_CATEGORY}}
+  <h3>O BM25 ganha onde deveria ganhar</h3>
+  <p>Nas perguntas com termos exatos, o BM25 chegou a 95% do melhor resultado, em 21 ms, contra cerca de 1,2 s do vetor e 66 s do reranker. <strong>Se o seu caso é dominado por perguntas com identificadores, o BM25 entrega quase tudo por uma fração do custo.</strong> Um detalhe decisivo: o tokenizador. <code>PostgresSaver</code> só casa com <code>langgraph.checkpoint.postgres.PostgresSaver</code> se o identificador for quebrado em partes.</p>
+  <h3>E desaba onde deveria desabar</h3>
+  <p>Nas perguntas diretas, em duas delas o BM25 devolveu <strong>zero resultados</strong>. "Como faço o grafo parar no meio da execução para esperar a aprovação de uma pessoa?" não tem nenhuma palavra que exista no corpus em inglês depois de tirar as palavras comuns. Não é ranking ruim: é ranking vazio.</p>
+  <h3>O RRF atrapalha quando um lado é ruído</h3>
+  <p>Nas relacionais, o híbrido ficou abaixo do vetor puro. Em "busca híbrida no pgvector comparado com o Qdrant", o BM25 trouxe 9 trechos sobre <em>instalação</em> do pgvector entre os 10 primeiros, e o RRF somou esse ruído à lista boa do vetor. O reranker devolveu a ordem. Ele também erra: em "hnsw.ef_search no pgvector", pôs uma página do Weaviate em primeiro, ignorando a restrição "no pgvector".</p>
+
+  <h2>💬 Resultado 2: a resposta</h2>
+  <p class="lead">O gerador praticamente não inventou nada em nenhuma estratégia. O que separa as estratégias é quantas vezes ele desistiu de uma pergunta que tinha resposta.</p>
+  <p>A resposta sai de um grafo fixo em LangGraph (<code>retrieve → build_context → generate</code>), sem agente, para que a única variável seja a recuperação. O prompt manda <strong>responder só com base nos trechos, citar cada um e, se a resposta não estiver lá, começar com "NÃO ENCONTRADO"</strong>.</p>
+  <p>As 150 respostas foram avaliadas com o Ragas 0.4 usando um juiz diferente e mais forte que o gerador (<code>gpt-6.2-sol</code>), para o modelo não avaliar a si mesmo.</p>
+  {{TABLE_ANSWER}}
+  <p>As cinco acertaram as 5 perguntas sem resposta: todas disseram "não encontrado".</p>
+  <h3>O gerador não alucina, ele desiste</h3>
+  <p>Com o prompt de abstenção, <strong>recuperação ruim não virou resposta inventada, virou "não encontrado"</strong> em pergunta que tinha resposta. Para quem opera um RAG, essa é a métrica a acompanhar. Uma pergunta derrubou as cinco estratégias: a que compara pgvector e Qdrant. Ela pede duas fontes, e 5 trechos de uma lista única não cobrem as duas.</p>
+  <h3>Cuidado com o answer relevancy</h3>
+  <p>O BM25 tem o <strong>maior</strong> answer relevancy da tabela. É viés de sobrevivente: a métrica só conta as respostas em que o modelo não desistiu, e o BM25 desiste justamente nas difíceis. Leia sempre junto com a taxa de desistência.</p>
+
+  <h2>📊 O que a estatística deixa afirmar</h2>
+  <p class="lead">Com 25 perguntas, metade das diferenças da tabela não se sustenta.</p>
+  <p>Usei <strong>bootstrap pareado</strong>: sorteei 25 perguntas com reposição, 10.000 vezes, e recalculei a diferença entre cada par de estratégias <strong>sobre as mesmas perguntas sorteadas</strong>. Se o intervalo de 95% fica inteiro acima de zero, a diferença é consistente; se cruza o zero, os dados não dizem quem é melhor.</p>
+  {{CHART_CI}}
+  <ul>
+    <li><strong>Vetor, híbrido e as duas versões com reranker vencem o BM25</strong> com segurança.</li>
+    <li><strong>O reranker vence o vetor</strong>; contra o híbrido, passa por pouco.</li>
+    <li><strong>Híbrido contra vetor</strong> e <strong>reranker pesado contra leve</strong> cruzam o zero: não há evidência de que um seja melhor que o outro.</li>
+  </ul>
+  <p>Quantas perguntas seriam necessárias? Uma conta grosseira, pela variação das diferenças pareadas: <strong>umas 120 para separar o reranker pesado do leve, e umas 400 para separar o híbrido do vetor</strong>. Quando alguém mostrar um benchmark de RAG com 20 perguntas e 3 pontos de diferença, desconfie.</p>
+
+  <h2>⏱️ Custo e latência</h2>
+  <p class="lead">O custo de gerar a resposta é igual nas cinco estratégias. O que muda é o tempo.</p>
+  {{CHART_TRADEOFF}}
+  <ul>
+    <li><strong>O reranker pesado é inviável para uso interativo em CPU</strong>: cerca de 3,5 s por par pergunta–trecho, vezes 20. Com GPU ou reranker via API, a conta muda.</li>
+    <li><strong>O reranker leve é o ponto de equilíbrio deste teste</strong>: empatado com o pesado na estatística, em um sétimo do tempo.</li>
+    <li><strong>Latência em VPS compartilhada varia muito</strong>: a mesma consulta levou 2,4 s numa rodada e 0,6 s em outra. Os números servem para ordem de grandeza.</li>
+  </ul>
+  <h3>Avaliar custou {{JUDGE_X}} vezes mais que responder</h3>
+  <p>Gerar as 150 respostas custou <strong>US$ {{GEN_USD}}</strong>. Avaliá-las custou <strong>US$ {{JUDGE_USD}}</strong>: {{JUDGE_CALLS}} chamadas ao juiz, com um modelo 20 vezes mais caro que o gerador. Eu tinha US$ 6 de crédito. Um medidor próprio de tokens (um gancho no cliente HTTP que soma o uso de cada resposta da API, inclusive as chamadas internas do Ragas) e um teto de gasto por execução evitaram o estouro. <strong>Planeje o orçamento de avaliação antes do de produção.</strong></p>
+
+  <h2>🪤 Tropeços que valem o aviso</h2>
+  <ul>
+    <li><strong>O Docker ignora o firewall.</strong> Publicar <code>5432:5432</code> expõe o Postgres mesmo com o UFW bloqueando. Use <code>127.0.0.1:5433:5432</code> e túnel SSH.</li>
+    <li><strong>O pip ficou mais de uma hora testando versões.</strong> O <code>uv pip compile</code> resolveu em segundos e gerou o lockfile que torna o benchmark reproduzível.</li>
+    <li><strong>Reingerir trocava os IDs dos trechos</strong>, e o gabarito aponta para IDs. A ingestão virou idempotente; com cache de embedding por hash, reindexar caiu de 1h40 para 3 minutos.</li>
+    <li><strong>Erros silenciosos de modelo.</strong> O multilingual-e5 exige os prefixos <code>query:</code> e <code>passage:</code>; esquecer não dá erro, só piora a qualidade. O MiniLM corta o texto em 256 tokens.</li>
+    <li><strong>O índice aproximado não escondeu nada.</strong> Com 3.080 vetores, o top-10 do HNSW foi idêntico ao da busca exata.</li>
+    <li><strong>O juiz do Ragas cortava a própria resposta.</strong> O limite padrão é de 1.024 tokens de saída, e o raciocínio do modelo entra na conta. Subi para 4.096.</li>
+    <li><strong>Docs "para agentes" criam um novo tipo de ruído.</strong> Um aviso de quase mil caracteres sobre servidor MCP gerou 24 trechos duplicados que pareciam relevantes.</li>
+  </ul>
+  <p>A lição que se repetiu: <strong>toda heurística de extração precisa de um teste de regressão.</strong></p>
+
+  <h2>🚀 O que eu usaria em produção</h2>
+  <p class="lead">Para perguntas em português sobre documentação em inglês: busca vetorial multilíngue com um reranker leve, e BM25 só se houver muitas perguntas com identificadores.</p>
+  <ul>
+    <li><strong>Nunca BM25 sozinho</strong> neste cenário.</li>
+    <li><strong>O modelo de embedding vem antes da estratégia.</strong> Um modelo só-inglês transforma a busca vetorial em "BM25 disfarçado".</li>
+    <li><strong>Reranker leve antes do pesado.</strong> O pesado não provou ser melhor e custa sete vezes mais tempo em CPU.</li>
+    <li><strong>Híbrido só com motivo</strong>: ele não superou o vetor de forma comprovada.</li>
+    <li><strong>Monitore a taxa de "não encontrado" em perguntas que têm resposta.</strong></li>
+    <li><strong>Perguntas que comparam duas coisas</strong> pedem decomposição em duas buscas.</li>
+  </ul>
+  <h3>Limitações</h3>
+  <ul>
+    <li>25 perguntas com resposta é pouco; as conclusões fortes são as grandes diferenças.</li>
+    <li>Um modelo de embedding só (BGE-M3). A comparação entre modelos é a próxima fase.</li>
+    <li>Latência medida uma vez por pergunta, numa VPS compartilhada.</li>
+    <li>Gabarito julgado com apoio de LLM e revisado por uma pessoa só. Está aberto para ser contestado.</li>
+    <li>Faltou testar o BM25 com tradução da pergunta para o inglês. Fica para o próximo laboratório.</li>
+  </ul>
+
+  <h2>🔁 Reproduza</h2>
+  <p>Código, perguntas, gabarito e resultados: <a href="https://github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank"><strong>github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank</strong></a> (MIT). Métricas, relatório e intervalos rodam em segundos a partir dos arquivos publicados, sem banco, modelo ou API: dá para conferir cada número deste texto sem gastar nada. O texto das documentações não está no repositório, porque cada fonte tem a sua licença; há a lista das 135 páginas e o script que as baixa.</p>
+  <p>Se você rodar com outro modelo de embedding, outro idioma ou mais perguntas, me conte o resultado.</p>
+
+  <h2>📚 Referências</h2>
+  <ul class="refs">
+    <li>Cormack, Clarke e Buettcher, <a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</a>, SIGIR 2009. O artigo original do RRF e do k=60.</li>
+    <li>Chen et al., <a href="https://arxiv.org/abs/2402.03216">M3-Embedding</a>, 2024. O modelo BGE-M3: mais de 100 idiomas, até 8.192 tokens.</li>
+    <li>Elastic, <a href="https://www.elastic.co/docs/solutions/search/full-text/how-full-text-works">How full-text search works</a>. Índice invertido e BM25.</li>
+    <li>OpenSearch, <a href="https://opensearch.org/blog/introducing-reciprocal-rank-fusion-hybrid-search/">Introducing reciprocal rank fusion for hybrid search</a>. RRF contra normalização de scores no BEIR.</li>
+    <li>Anthropic, <a href="https://www.anthropic.com/research/contextual-retrieval">Introducing Contextual Retrieval</a>, 2024. BM25 e embeddings com contexto por trecho, mais reranking.</li>
+    <li>LlamaIndex, <a href="https://developers.llamaindex.ai/llamaparse/cloud-index-v2/retrieval/">Retrieval (Index v2)</a>. Busca híbrida com filtros e reranking.</li>
+    <li>Ragas, <a href="https://docs.ragas.io/en/stable/getstarted/quickstart/">Quick Start</a> e <a href="https://docs.ragas.io/en/stable/howtos/applications/evaluate-and-improve-rag">How to Evaluate and Improve a RAG App</a>.</li>
+    <li>Artigo em <em>Artificial Intelligence Review</em> (Springer): <a href="https://link.springer.com/article/10.1007/s10462-026-11715-2">10.1007/s10462-026-11715-2</a>.</li>
+    <li>Artigo em <em>WIREs Data Mining and Knowledge Discovery</em> (Wiley): <a href="https://wires.onlinelibrary.wiley.com/doi/10.1002/widm.70122">10.1002/widm.70122</a>.</li>
+  </ul>
+
+  <footer>LAB01 · gráficos e tabelas gerados de <code>results/*.json</code> por <code>scripts/build_site.py</code></footer>
+</main>
