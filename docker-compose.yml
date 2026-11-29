@@ -1,0 +1,65 @@
+# Projeto isolado: tudo aqui vive no namespace "lab01-rag" (containers, rede, volumes).
+# O servidor tem outros stacks em produção — nunca use `docker compose down -v`
+# fora desta pasta, nem `docker system prune`.
+name: lab01-rag
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: lab01-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-raglab}
+      POSTGRES_USER: ${POSTGRES_USER:-raglab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    # Docker publica portas por cima do UFW. Bind em 127.0.0.1 = só acessível
+    # de dentro do servidor (ou via túnel SSH).
+    ports:
+      - "127.0.0.1:5433:5432"
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c max_connections=30
+    shm_size: 256mb
+    mem_limit: 1g
+    cpus: 1.5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raglab} -d ${POSTGRES_DB:-raglab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Runner Python para os scripts (ingest, init_db, inspect, benchmarks).
+  # Não sobe com `up`; use: docker compose run --rm app python scripts/ingest.py
+  app:
+    build: .
+    image: lab01-rag-app
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      # `cpus: 2` limita a cota, mas NÃO esconde os 4 vCPUs do host: sem isto o
+      # torch abre 4 threads e sofre throttling. Medido (bench_embedding.py, BGE-M3):
+      # 4 threads = 3,84 s/chunk, query p50 2327 ms | 2 threads = 1,83 s/chunk, 354 ms.
+      # Mantenha igual a `cpus`.
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    volumes:
+      - ./:/app
+      - hfcache:/root/.cache/huggingface
+    working_dir: /app
+    mem_limit: 4g   # BGE-M3 (568M params, fp32) ~2,3 GB só de pesos
+    cpus: 2
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  hfcache:

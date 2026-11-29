@@ -1,0 +1,13 @@
+{
+  "description": "Esquema de uma pergunta de avaliação. reference_chunk_ids deve ser revisado manualmente.",
+  "fields": {
+    "question_id": "string",
+    "question": "string",
+    "category": "direct|lexical_exact|multi_hop|unanswerable|paraphrase",
+    "reference_answer": "string ou null",
+    "reference_chunk_ids": "array de IDs de chunks relevantes",
+    "reference_document_ids": "array de IDs de documentos relevantes",
+    "answerable": "boolean",
+    "difficulty": "easy|medium|hard"
+  }
+}

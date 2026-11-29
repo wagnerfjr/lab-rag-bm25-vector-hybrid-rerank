@@ -1,0 +1,1722 @@
+# Gabarito (qrels) v1 — gerado a partir do julgamento do pool. Edite só o campo grade.
+_meta:
+  version: v1
+  judged_by: Claude (claude-opus-5-5); revisado e aprovado pelo autor em 2026-11-28 (sem alterações)
+  rubric:
+    2: contém a resposta ou parte central dela
+    1: parcial / apoio (ajuda, mas sozinho não responde)
+    0: irrelevante (inclui chunk de OUTRO sistema quando a pergunta restringe o sistema)
+  method: 'pooling TREC: top-10 de cada uma das 5 estratégias + sementes (seed_phrases); chunks fora do pool contam como não
+    relevantes'
+  pool_file: data/evaluation/pool_v1.json
+  pool_created_at: '2026-11-28T23:01:09+00:00'
+judgments:
+  Q01:
+    category: lexical_exact
+    answerable: true
+    pool_size: 21
+    note: 'propósito do thread_id: 6345/6346/6428; limite 255: só #17'
+    relevant:
+    - chunk_id: 17
+      grade: 2
+      source_id: lg-persistence
+      chunk_index: 4
+      content_hash: 08911ce0e247f81f38fccb1711ff0a5851939711167483f0db5deb29619a6e0e
+      found_by:
+        bm25: 1
+        vector: 2
+        hybrid: 1
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 6345
+      grade: 2
+      source_id: lg-checkpointers
+      chunk_index: 3
+      content_hash: 816b84e837087d2bd37f53630c5fac667f33621e611769358b919882f106c685
+      found_by:
+        bm25: 10
+        vector: 6
+        hybrid: 4
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 7
+      seed: false
+    - chunk_id: 6346
+      grade: 2
+      source_id: lg-checkpointers
+      chunk_index: 4
+      content_hash: 3e2c6f2b5b3bb69e133774620e9b2eab905617877cd70c2d7405e407c98a0295
+      found_by:
+        vector: 5
+        hybrid: 7
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 6428
+      grade: 2
+      source_id: lg-interrupts
+      chunk_index: 1
+      content_hash: 1bc728de757d2155242bf8896dffb29279f6174d8ed674c5db2ed8f7bea996a9
+      found_by:
+        vector: 8
+        hybrid: 8
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 6
+      seed: false
+    - chunk_id: 16
+      grade: 1
+      source_id: lg-persistence
+      chunk_index: 3
+      content_hash: 0c8fec34fd3d73dd61df15ca1da1b2686e041a9b3670a826bb8d6a3750e6ad7e
+      found_by: {}
+      seed: true
+    - chunk_id: 6173
+      grade: 1
+      source_id: lc-hitl
+      chunk_index: 8
+      content_hash: 84aa893bad533db6253f1bc7269f990ca56f2c618d23bbe1630b24ef849c0816
+      found_by:
+        bm25: 4
+        vector: 1
+        hybrid: 2
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 6204
+      grade: 1
+      source_id: lc-hitl
+      chunk_index: 39
+      content_hash: 27d910aad2a947b28e2c906ab9ffc0b1ef2c29aa783d4592772b42879666a175
+      found_by:
+        hybrid: 9
+        hybrid_rerank: 9
+      seed: false
+    - chunk_id: 6598
+      grade: 1
+      source_id: lg-functional-api
+      chunk_index: 4
+      content_hash: f3700ff0f36cb58d0523fbd2d05242ded3d0b2ce533da648ca5fd3e8d77549f2
+      found_by:
+        bm25: 8
+        hybrid: 6
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 5
+      seed: false
+  Q02:
+    category: lexical_exact
+    answerable: true
+    pool_size: 16
+    note: 'Qdrant/Weaviate explicam ef de OUTRO banco: 0 (a pergunta restringe ao pgvector)'
+    relevant:
+    - chunk_id: 7260
+      grade: 2
+      source_id: pgvector-readme
+      chunk_index: 10
+      content_hash: 10f65458539527e953d2875c93f3fb8d440e3a4ac3b30383d911643f6b9bfb71
+      found_by:
+        bm25: 1
+        vector: 4
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 5
+      seed: true
+    - chunk_id: 7289
+      grade: 2
+      source_id: pgvector-readme
+      chunk_index: 39
+      content_hash: a105f3a53e6690becefe3afbd84d10bea43615c22bc9f2fafbefe468e3300ddf
+      found_by:
+        bm25: 8
+        hybrid: 10
+      seed: true
+    - chunk_id: 7269
+      grade: 1
+      source_id: pgvector-readme
+      chunk_index: 19
+      content_hash: 8d4f9247e947a6ce8011592d9470efe7606fc194f52ff5bccdf6a9af779e801f
+      found_by:
+        bm25: 2
+        hybrid: 7
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 9
+      seed: true
+  Q03:
+    category: lexical_exact
+    answerable: true
+    pool_size: 19
+    note: 6810 é a outra metade (li-postprocessors), fora de expected_sources
+    relevant:
+    - chunk_id: 6781
+      grade: 2
+      source_id: li-node-parsers
+      chunk_index: 5
+      content_hash: 730f815611afdc099d884c27de19ddf4ee82549045c06dad7ddac0f879c72941
+      found_by:
+        bm25: 2
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 6810
+      grade: 2
+      source_id: li-postprocessors
+      chunk_index: 3
+      content_hash: 5c72c7128cd4c35f2b71c1503e3c2e71d7cdb59062e1935e9711ac9634782b93
+      found_by:
+        bm25: 3
+        vector: 3
+        hybrid: 3
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 6782
+      grade: 1
+      source_id: li-node-parsers
+      chunk_index: 6
+      content_hash: 63f0868678fff2ca1ec079b2897780d8878e14ac51e6a1deae05f5f558c0e3bd
+      found_by:
+        bm25: 1
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 3
+      seed: false
+  Q04:
+    category: lexical_exact
+    answerable: true
+    pool_size: 26
+    note: 7134 = os dois mecanismos de erro (contexto do protocol error)
+    relevant:
+    - chunk_id: 7135
+      grade: 2
+      source_id: mcp-tools
+      chunk_index: 31
+      content_hash: 7e3a40561c97bbee62bd407a116d296a7a496b63a141139cfbb885eeb5546a44
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 7134
+      grade: 1
+      source_id: mcp-tools
+      chunk_index: 30
+      content_hash: f3bda8faa006a326ad184be0beec87398e022acd17ba561bad30488b4674a69b
+      found_by:
+        hybrid_rerank_lite: 5
+      seed: false
+  Q05:
+    category: lexical_exact
+    answerable: true
+    pool_size: 18
+    note: 7030 (mcp-versioning) também traz o header; 7062 = código do HeaderMismatch
+    relevant:
+    - chunk_id: 7044
+      grade: 2
+      source_id: mcp-streamable-http
+      chunk_index: 12
+      content_hash: f692d509a19cf20268246714336d5b0411bdcfacdc34b690c09e97ab898ed164
+      found_by:
+        bm25: 5
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 2
+      seed: true
+    - chunk_id: 7030
+      grade: 1
+      source_id: mcp-versioning
+      chunk_index: 2
+      content_hash: 7dfc52a13ae846c8b1bc9bb65a4cbc7824cc185cf79cb059affaf08ae01b746a
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 7045
+      grade: 1
+      source_id: mcp-streamable-http
+      chunk_index: 13
+      content_hash: 6caca60c96c466e473a3b232e0b13b2939239aef61153a9848b4d3694a080a15
+      found_by:
+        bm25: 4
+        vector: 3
+        hybrid: 3
+      seed: false
+    - chunk_id: 7062
+      grade: 1
+      source_id: mcp-streamable-http
+      chunk_index: 30
+      content_hash: 45f0c9cd4d3d205b3ff57f53966463015cb18b0e3ce40f2ce42f04e37d42d042
+      found_by:
+        hybrid: 8
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 9
+      seed: false
+    - chunk_id: 7063
+      grade: 1
+      source_id: mcp-streamable-http
+      chunk_index: 31
+      content_hash: 5ec2008c6b8d5e77b0f197359febec0ab7c7feeaae7eaaf9bd61076dabb838d4
+      found_by:
+        bm25: 7
+        vector: 9
+        hybrid: 6
+        hybrid_rerank: 7
+      seed: false
+  Q06:
+    category: lexical_exact
+    answerable: true
+    pool_size: 19
+    note: '874 = Command(update+goto) em error handler; 6445 só goto: 0'
+    relevant:
+    - chunk_id: 596
+      grade: 2
+      source_id: lg-send-command
+      chunk_index: 5
+      content_hash: d75b56ecd20ba7b2be7000dd2bca9fd9b5debeec910034b9c303073e18f2383d
+      found_by:
+        bm25: 3
+        vector: 1
+        hybrid: 2
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 597
+      grade: 2
+      source_id: lg-send-command
+      chunk_index: 6
+      content_hash: 1285fa948b63f634ed388da130452ad659d3ab1022e417fa61a809ca419d91d5
+      found_by:
+        bm25: 2
+        vector: 5
+        hybrid: 3
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 591
+      grade: 1
+      source_id: lg-send-command
+      chunk_index: 0
+      content_hash: 0123bcd30debde0b6c522bb8ccb9a5570f4a246dfa0a293abf6ded355177adb0
+      found_by:
+        bm25: 7
+        vector: 3
+        hybrid: 4
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 598
+      grade: 1
+      source_id: lg-send-command
+      chunk_index: 7
+      content_hash: 1ce37d2ec33c72d20ca8fe19a6b3c47380be47dd36acaee9a6cd0d9c0d5f2691
+      found_by:
+        bm25: 9
+      seed: false
+    - chunk_id: 599
+      grade: 1
+      source_id: lg-send-command
+      chunk_index: 8
+      content_hash: fa8aaa3de255192b1377e86f49ecce02bc80d8fb772c27d756501d26dea9afd9
+      found_by:
+        bm25: 4
+        hybrid: 5
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 3
+      seed: true
+    - chunk_id: 600
+      grade: 1
+      source_id: lg-send-command
+      chunk_index: 9
+      content_hash: a8d925e0ebc79e43c0c8dedb7dfa0a773c936253fcd505e704d6624f46344dd4
+      found_by:
+        bm25: 1
+        vector: 2
+        hybrid: 1
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 874
+      grade: 1
+      source_id: lg-fault-tolerance
+      chunk_index: 22
+      content_hash: fc9a764773cad452c832f087c33120520f5554bab30c5f517c799629e752e044
+      found_by:
+        bm25: 6
+        hybrid: 6
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 7
+      seed: false
+  Q07:
+    category: lexical_exact
+    answerable: true
+    pool_size: 16
+    note: resposta espalhada em 5 chunks consecutivos
+    relevant:
+    - chunk_id: 7335
+      grade: 2
+      source_id: pg-ts-controls
+      chunk_index: 6
+      content_hash: bbf9e38263230213a429c4bc68eff7f66af650d64bdb6a5a222e60173d67c851
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 7336
+      grade: 2
+      source_id: pg-ts-controls
+      chunk_index: 7
+      content_hash: cef3fe6c186d7fe3a325cd40e00adc37c0661babfd974e9e3981bbfeb1040f31
+      found_by:
+        vector: 7
+        hybrid: 9
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 7338
+      grade: 2
+      source_id: pg-ts-controls
+      chunk_index: 9
+      content_hash: be2023dfd2f0cfda17c2387bb4e3669ef95b9f2c96922a17a235da2f085a3edb
+      found_by:
+        bm25: 4
+        vector: 5
+        hybrid: 3
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 6
+      seed: true
+    - chunk_id: 7340
+      grade: 2
+      source_id: pg-ts-controls
+      chunk_index: 11
+      content_hash: 2a49e0827135f8e164c7c71dc03368aad9e4a64da61e1f1614617afd440f23ed
+      found_by:
+        bm25: 3
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 7341
+      grade: 2
+      source_id: pg-ts-controls
+      chunk_index: 12
+      content_hash: b20f8d26fb3592b34bb16ca9247e306ad7651bd142a21558b3760fb63dd32f60
+      found_by:
+        bm25: 2
+        vector: 8
+        hybrid: 4
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 7318
+      grade: 1
+      source_id: pg-ts-intro
+      chunk_index: 11
+      content_hash: 2f651581c146cc1efdf21dda1cbd8ba6e34ce45b8f0b4a6ccb921664fde91b9d
+      found_by:
+        bm25: 7
+        vector: 6
+        hybrid: 6
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 7339
+      grade: 1
+      source_id: pg-ts-controls
+      chunk_index: 10
+      content_hash: a231ee8548473bcc7a031c5ea19684d48915a8ad7cbd24ce9a72be4260dbe1ce
+      found_by:
+        bm25: 9
+        vector: 3
+        hybrid: 5
+        hybrid_rerank: 10
+        hybrid_rerank_lite: 8
+      seed: false
+    - chunk_id: 7342
+      grade: 1
+      source_id: pg-ts-controls
+      chunk_index: 13
+      content_hash: dc96762e53b3ab712f535f9d9fc77926822afee1a207a6a0fbf14d7d141794a9
+      found_by:
+        bm25: 5
+        hybrid: 8
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 9
+      seed: false
+  Q08:
+    category: lexical_exact
+    answerable: true
+    pool_size: 17
+    note: 'Weaviate rescoreLimit = outro banco: 0'
+    relevant:
+    - chunk_id: 7443
+      grade: 2
+      source_id: qd-quantization
+      chunk_index: 7
+      content_hash: 6f636f89022a802f8929ec18bcb5f594e95ba0a13860d3f445d3d7a5bd9a6782
+      found_by:
+        vector: 3
+        hybrid: 5
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: true
+    - chunk_id: 7474
+      grade: 2
+      source_id: qd-quantization
+      chunk_index: 38
+      content_hash: 2359d5879e310959ef35de4e8602c2facc133c4658b92fe86752ec9cde333da2
+      found_by:
+        bm25: 1
+        vector: 2
+        hybrid: 1
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 7478
+      grade: 2
+      source_id: qd-quantization
+      chunk_index: 42
+      content_hash: a4e71c82830cb8c6a62c3f6f75ea7da68bca001fd22c47b77021537cea5a2ea8
+      found_by:
+        bm25: 4
+        vector: 1
+        hybrid: 2
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 2198
+      grade: 1
+      source_id: qd-candidate-depth
+      chunk_index: 14
+      content_hash: 0c8f4e77b9baf1934801fec985f11c4b91211353e66df0c3ecebc13682f5dcfa
+      found_by:
+        bm25: 5
+        hybrid: 8
+        hybrid_rerank_lite: 8
+      seed: false
+    - chunk_id: 2199
+      grade: 1
+      source_id: qd-candidate-depth
+      chunk_index: 15
+      content_hash: 8bc10758cf131b57c57f1cbf02ad618e508ae6ec91857db2701850a3cd8587cc
+      found_by:
+        bm25: 6
+        vector: 5
+        hybrid: 3
+      seed: false
+    - chunk_id: 7448
+      grade: 1
+      source_id: qd-quantization
+      chunk_index: 12
+      content_hash: 2bac2e540e06c651c4540f46ef3efa06f42c42dd864bfc2aad3f998455a480f0
+      found_by:
+        vector: 9
+        hybrid_rerank: 9
+      seed: false
+    - chunk_id: 7473
+      grade: 1
+      source_id: qd-quantization
+      chunk_index: 37
+      content_hash: 9fcd22120ecadf52f41597016cf354b14bd6e1fc06e3b54a75862743cd05247d
+      found_by:
+        bm25: 3
+        hybrid: 7
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 7481
+      grade: 1
+      source_id: qd-quantization
+      chunk_index: 45
+      content_hash: 9d8192d1190c7d7491ae2c5c6d7aca84d61b86f6eaae1dfb22e1565b8abf2e8e
+      found_by:
+        bm25: 2
+        hybrid: 4
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 5
+      seed: false
+  Q09:
+    category: lexical_exact
+    answerable: true
+    pool_size: 20
+    note: '5338 (oa-agents, tabela de propriedades) define handoff_description; tool_description_override não é a mesma coisa:
+      0'
+    relevant:
+    - chunk_id: 5338
+      grade: 2
+      source_id: oa-agents
+      chunk_index: 2
+      content_hash: 0f29986e9b55596b5ed6c0eea943fc0a667fdc202c41f3ffa7f09e4cd186c84f
+      found_by:
+        bm25: 2
+        vector: 6
+        hybrid: 2
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 5481
+      grade: 2
+      source_id: oa-handoffs
+      chunk_index: 1
+      content_hash: 2ffe6bc7ad21cbc4fb1c4dafad0934a653b73a5daddc70927577bfcc72c678bd
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: true
+  Q10:
+    category: lexical_exact
+    answerable: true
+    pool_size: 15
+    note: 6851/6852 = versões legadas (sem/com reference) que mapeiam a diferença
+    relevant:
+    - chunk_id: 6846
+      grade: 2
+      source_id: rg-ctx-precision
+      chunk_index: 2
+      content_hash: 69fc2d5e077d297bc7408601d24e7041c81a04f4ad4c5494b4217e7af509c101
+      found_by:
+        bm25: 2
+        vector: 3
+        hybrid: 2
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 7
+      seed: true
+    - chunk_id: 6848
+      grade: 2
+      source_id: rg-ctx-precision
+      chunk_index: 4
+      content_hash: a77ace8d1ae129a14672051136201973b5edba713878aea6894982e80762e21f
+      found_by:
+        bm25: 1
+        vector: 9
+        hybrid: 4
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 6844
+      grade: 1
+      source_id: rg-ctx-precision
+      chunk_index: 0
+      content_hash: ef3f9751c7504d5c045dc0c9e86b14e73a1e1721de2e2ecb7e6461b32e15af4f
+      found_by:
+        bm25: 9
+        vector: 5
+        hybrid: 6
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 6849
+      grade: 1
+      source_id: rg-ctx-precision
+      chunk_index: 5
+      content_hash: a4d87d6d2a33b34e917fcd38681136c490b2eda0ce6bee6f8194ce253cd52330
+      found_by:
+        bm25: 3
+        hybrid_rerank: 10
+        hybrid_rerank_lite: 10
+      seed: false
+    - chunk_id: 6851
+      grade: 1
+      source_id: rg-ctx-precision
+      chunk_index: 7
+      content_hash: 87c1b07bfb69f23c91c9fbc54730b8cb56633fe1a1b1b0dd29432a573f94f1b2
+      found_by:
+        bm25: 6
+        hybrid: 8
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 6852
+      grade: 1
+      source_id: rg-ctx-precision
+      chunk_index: 8
+      content_hash: 55eb4e0f84396ec822e916d55438e3d275fec17f50154aa742e9160dcafcba36
+      found_by:
+        bm25: 7
+        vector: 6
+        hybrid: 5
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 6
+      seed: false
+  Q11:
+    category: direct
+    answerable: true
+    pool_size: 17
+    note: 'só #4438 lista "not suitable"; 4433/4443 = complexidade (motivo de apoio)'
+    relevant:
+    - chunk_id: 4438
+      grade: 2
+      source_id: az-cqrs
+      chunk_index: 18
+      content_hash: ce592ceca4c442c25cf87fefef6d68f2bb4509d033c37e16601c3c847feb9838
+      found_by:
+        vector: 1
+        hybrid: 6
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 4433
+      grade: 1
+      source_id: az-cqrs
+      chunk_index: 13
+      content_hash: 5e050ce0bdfec9d8fb53db00127ae03e5d89cd2445a89531a0dbe24061a3e4a1
+      found_by:
+        bm25: 5
+        vector: 4
+        hybrid: 2
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 4443
+      grade: 1
+      source_id: az-cqrs
+      chunk_index: 23
+      content_hash: 1c6e3914f0ceb2972e83bd9a95acf559a4c51fec271de7b6dbcd739975eb67c4
+      found_by:
+        bm25: 3
+        vector: 9
+        hybrid: 4
+      seed: false
+  Q12:
+    category: direct
+    answerable: true
+    pool_size: 16
+    note: coreografia (#4568) + orquestração (#4569)
+    relevant:
+    - chunk_id: 4568
+      grade: 2
+      source_id: az-saga
+      chunk_index: 6
+      content_hash: c34b74b42f9a102b190fd6f0a0e9d7602d1de5d1651dcedcf5b726e8b8b24c66
+      found_by:
+        bm25: 5
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 4569
+      grade: 2
+      source_id: az-saga
+      chunk_index: 7
+      content_hash: 0270effd3683aff1b525fdc752f164191c26875cfbbc0d2c62acb86f3732f532
+      found_by:
+        bm25: 7
+        vector: 4
+        hybrid: 5
+        hybrid_rerank: 3
+      seed: false
+  Q13:
+    category: direct
+    answerable: true
+    pool_size: 13
+    note: '#7565 (Context and problem) não foi achado por NENHUMA estratégia'
+    relevant:
+    - chunk_id: 7564
+      grade: 2
+      source_id: az-strangler-fig
+      chunk_index: 0
+      content_hash: 0dbbfc610a26c485a349c6ecf70d13fbdf5c999d71323db745994bba85a46e9c
+      found_by:
+        bm25: 3
+        vector: 3
+        hybrid: 1
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 7565
+      grade: 2
+      source_id: az-strangler-fig
+      chunk_index: 1
+      content_hash: 28bd0ae6e6666e7611bf9cf5e9ad095bbd97ffecfdaf0c0f62d2e0503346eb4e
+      found_by: {}
+      seed: true
+    - chunk_id: 7569
+      grade: 2
+      source_id: az-strangler-fig
+      chunk_index: 5
+      content_hash: cb410b0e467b452ede969416bb4208b629d378785fa1dde21de4dc547210b768
+      found_by:
+        bm25: 9
+        vector: 2
+        hybrid: 5
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 7567
+      grade: 1
+      source_id: az-strangler-fig
+      chunk_index: 3
+      content_hash: 82dde5f79f6d45af27add0c6ada240cb7548aace7af43d0b53c0d09f755fd3f8
+      found_by:
+        bm25: 1
+        vector: 6
+        hybrid: 2
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 7
+      seed: false
+    - chunk_id: 7570
+      grade: 1
+      source_id: az-strangler-fig
+      chunk_index: 6
+      content_hash: a3b9fb40eccf021bff20b4ac8adf382065c5b7a465ea261b2b390762634e23e8
+      found_by:
+        vector: 4
+        hybrid: 8
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 3
+      seed: false
+  Q14:
+    category: direct
+    answerable: true
+    pool_size: 18
+    note: 6964/3090 = "log to stderr" (substitui Logging)
+    relevant:
+    - chunk_id: 2572
+      grade: 2
+      source_id: mcp-stdio
+      chunk_index: 0
+      content_hash: aa9f58c8a4d31e913c864b929b1ae58dea1d714105d2a61a69a48ab78777ad67
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 2573
+      grade: 1
+      source_id: mcp-stdio
+      chunk_index: 1
+      content_hash: 34eae68346d685a02c2ee9a8acc5e20f235b0cd02903ed1c6ec816a5f4afaf5e
+      found_by:
+        vector: 6
+        hybrid: 6
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 2576
+      grade: 1
+      source_id: mcp-stdio
+      chunk_index: 4
+      content_hash: 5176daaa861f5b2771664040a663d77d8891a4ee0b313821bf9f10ad86d491bb
+      found_by:
+        hybrid_rerank_lite: 6
+      seed: false
+    - chunk_id: 3090
+      grade: 1
+      source_id: mcp-changelog
+      chunk_index: 11
+      content_hash: f844b27aaed90dc87e9b82fdafaafca0e25469c64e5bbb0c1f4b0143ccfc8003
+      found_by:
+        bm25: 10
+      seed: false
+    - chunk_id: 6958
+      grade: 1
+      source_id: mcp-architecture
+      chunk_index: 7
+      content_hash: 8ebb2c8a1fd99810bcaf44a43566e7a5903f46b632d9f561fadac338201a9011
+      found_by:
+        vector: 2
+        hybrid: 7
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 6964
+      grade: 1
+      source_id: mcp-architecture
+      chunk_index: 13
+      content_hash: 0d950786e40d7f9efa085f7acb9f5ca158917d040ed988a8b7c27c854ccc5b4d
+      found_by:
+        bm25: 4
+        hybrid: 10
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 2
+      seed: false
+  Q15:
+    category: direct
+    answerable: true
+    pool_size: 15
+    note: 'OpenAI Agents SDK HITL e middleware LangChain = outra API: 0'
+    relevant:
+    - chunk_id: 6427
+      grade: 2
+      source_id: lg-interrupts
+      chunk_index: 0
+      content_hash: 697511518a217acb1345cd981ac2f3c6a29681c9e23fd7cbd5e83dd75a7456c9
+      found_by:
+        vector: 8
+        hybrid: 8
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 6429
+      grade: 2
+      source_id: lg-interrupts
+      chunk_index: 2
+      content_hash: 749652be103951e1131aaf753d06c7612af42cee1f86b90f5d86697099c5cafb
+      found_by:
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 6445
+      grade: 2
+      source_id: lg-interrupts
+      chunk_index: 18
+      content_hash: 6cfc04f8b331a5e24620fdc83df79913c5451bc48112a7cd0d4291fa02567774
+      found_by:
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 6446
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 19
+      content_hash: 6a0ea42bfd44c3612c17eb2235c0c5d70a6478b27260bbfc3cee10549385edab
+      found_by:
+        vector: 5
+        hybrid: 5
+        hybrid_rerank: 5
+      seed: false
+    - chunk_id: 6448
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 21
+      content_hash: 2d26dc97b4eefa03d44d97c7f925dcb47d339200c7f78087414f5b1a4c09af6a
+      found_by:
+        hybrid_rerank: 10
+      seed: false
+    - chunk_id: 6451
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 24
+      content_hash: 8e7c73f1d01e39281517504c23c6a73f1536c7592a5455b5c99dfd2b5ef49467
+      found_by:
+        vector: 10
+        hybrid: 10
+      seed: false
+    - chunk_id: 6452
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 25
+      content_hash: 9b6e43094752287bc96158425e56436feaf2b9d682031fe3c79f1924a8ffb954
+      found_by:
+        hybrid_rerank_lite: 7
+      seed: false
+    - chunk_id: 6453
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 26
+      content_hash: 5f2fecd61263d9114318824c2e42ddddde5ed0ca1f9eb17901ab075692904516
+      found_by:
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 10
+      seed: false
+    - chunk_id: 6480
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 53
+      content_hash: ff993672a212aef65d4e23c2f9936fde72de7fa93f53595dea7e26d3a5e1a2ec
+      found_by:
+        vector: 7
+        hybrid: 7
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 6481
+      grade: 1
+      source_id: lg-interrupts
+      chunk_index: 54
+      content_hash: 739ad6f0e6b3646707cdef0addb1dd3c40b19304b51fc2075506ec9479a72ddd
+      found_by:
+        hybrid_rerank_lite: 6
+      seed: false
+    - chunk_id: 6640
+      grade: 1
+      source_id: lg-subgraphs
+      chunk_index: 20
+      content_hash: 0181fd642f31454c2eb346b14a1960dde0e615e1ce43a64fdbca26f100826e83
+      found_by:
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 3
+      seed: false
+  Q16:
+    category: direct
+    answerable: true
+    pool_size: 18
+    note: 2050/2051 (qd-pipeline-quality) definem faithfulness fora do doc esperado
+    relevant:
+    - chunk_id: 6858
+      grade: 2
+      source_id: rg-faithfulness
+      chunk_index: 0
+      content_hash: eb4e3b3e835731f3db438fc2727a6a6e7b71a87eea02541766b2d9790c37ef80
+      found_by:
+        bm25: 2
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 2050
+      grade: 1
+      source_id: qd-pipeline-quality
+      chunk_index: 2
+      content_hash: c41641c8e80151fb843550e9808046932c92209ae3c392f1e45043db07410cd6
+      found_by:
+        vector: 2
+        hybrid: 8
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 10
+      seed: false
+    - chunk_id: 2051
+      grade: 1
+      source_id: qd-pipeline-quality
+      chunk_index: 3
+      content_hash: 85fda54a3f3f3b416f025932336a94812518f3f9637e5145f720e1b30cddd4a5
+      found_by:
+        bm25: 6
+        hybrid: 7
+      seed: false
+    - chunk_id: 6859
+      grade: 1
+      source_id: rg-faithfulness
+      chunk_index: 1
+      content_hash: 6fd181d926f2071f9e7c53020da8ff05be7e88167736190ab71248509341cb8c
+      found_by:
+        bm25: 1
+        vector: 9
+        hybrid: 2
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 6864
+      grade: 1
+      source_id: rg-faithfulness
+      chunk_index: 6
+      content_hash: 9896180c52d29e8c3f61ebd0f3d2975c8561e75e429834b1780fcca858332d4f
+      found_by:
+        bm25: 3
+        vector: 10
+        hybrid: 3
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 6
+      seed: false
+  Q17:
+    category: direct
+    answerable: true
+    pool_size: 25
+    note: '#4246 (alpha) é semente que NENHUMA estratégia achou; #4247 só pelos híbridos'
+    relevant:
+    - chunk_id: 4246
+      grade: 2
+      source_id: wv-hybrid-concept
+      chunk_index: 7
+      content_hash: 298c961e80b754184efa29d9048577a08d27a00c261b5bf9a3cfca943fa6fd34
+      found_by: {}
+      seed: true
+    - chunk_id: 4247
+      grade: 2
+      source_id: wv-hybrid-concept
+      chunk_index: 8
+      content_hash: 4a5f79eb7c311c755673b1e969de00af3b20cdde2870a022d19e9eefdb1e18a0
+      found_by:
+        hybrid: 10
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 4240
+      grade: 1
+      source_id: wv-hybrid-concept
+      chunk_index: 1
+      content_hash: 0177e25435ee547071bcad9e4c64add8f9d9eacaba1842db3438842c020def03
+      found_by:
+        vector: 1
+        hybrid: 4
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 4241
+      grade: 1
+      source_id: wv-hybrid-concept
+      chunk_index: 2
+      content_hash: 3347801502fa61dbe4875d8855eb6a4bb2e625b3100374f399b26e69aec447aa
+      found_by:
+        vector: 2
+      seed: false
+  Q18:
+    category: direct
+    answerable: true
+    pool_size: 18
+    note: 'ATENÇÃO: f12-context-window[1..10] não entraram no pool (só [0] e [11]) — limitação do pooling'
+    relevant:
+    - chunk_id: 5808
+      grade: 2
+      source_id: f12-context-window
+      chunk_index: 0
+      content_hash: 1403736da457840db297310369b2ba9b271b192225058eaa3c7a261894bef453
+      found_by:
+        vector: 6
+        hybrid: 9
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 6
+      seed: true
+    - chunk_id: 5819
+      grade: 1
+      source_id: f12-context-window
+      chunk_index: 11
+      content_hash: ab10f269d4526ff29448354b2936ac250d80a13d82b76476bb5c033be0d94dad
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 5838
+      grade: 1
+      source_id: f12-compact-errors
+      chunk_index: 3
+      content_hash: 23cf79b88d3d8360d36f82ae3883081f78e89cb31b1a6e81b62d077c3e28a77b
+      found_by:
+        bm25: 2
+        vector: 3
+        hybrid: 2
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 1
+      seed: false
+  Q19:
+    category: direct
+    answerable: true
+    pool_size: 24
+    note: 2201 (qd-candidate-depth) = "gap grande -> teste reranker"
+    relevant:
+    - chunk_id: 2201
+      grade: 2
+      source_id: qd-candidate-depth
+      chunk_index: 17
+      content_hash: d7f81465d1842c7555e8d73772efc5829a24d66d1d642137c8aa8bda35ebc30f
+      found_by:
+        bm25: 5
+        hybrid: 3
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 4058
+      grade: 2
+      source_id: qd-reranker-worth
+      chunk_index: 0
+      content_hash: da6956a7390e0c094b6c28e8d4f547cd5d598deed0ca7423d4e12f095d709935
+      found_by:
+        bm25: 3
+        vector: 3
+        hybrid: 2
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 4063
+      grade: 2
+      source_id: qd-reranker-worth
+      chunk_index: 5
+      content_hash: 3eff7d8047738d52e83fded122e17a1150c6334b52530a7a0c362b788a732a4e
+      found_by:
+        vector: 5
+        hybrid: 4
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 2123
+      grade: 1
+      source_id: qd-rerank-semantic
+      chunk_index: 33
+      content_hash: 9dfaad308f04c0b5c7bb6b03be2c79f6b59da68848d5ae12442ae171819f5866
+      found_by:
+        vector: 4
+      seed: false
+    - chunk_id: 4061
+      grade: 1
+      source_id: qd-reranker-worth
+      chunk_index: 3
+      content_hash: 9d54fa981301a940088220c8ad15fb94e7dfa454a5ecaf41a3b08c73f6613872
+      found_by:
+        bm25: 2
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 4076
+      grade: 1
+      source_id: qd-reranker-worth
+      chunk_index: 18
+      content_hash: 8e577ff7a001d10f856f83bcee1281ef369e4704e312792fc4a9598b80e84885
+      found_by:
+        hybrid_rerank_lite: 10
+      seed: false
+  Q20:
+    category: direct
+    answerable: true
+    pool_size: 20
+    note: '7659 (oa-running) define as exceções TripwireTriggered; LangChain guardrails: 0'
+    relevant:
+    - chunk_id: 5522
+      grade: 2
+      source_id: oa-guardrails
+      chunk_index: 0
+      content_hash: 09add30ad323c588117d45c7ceec15b6d16888eaceb25e7886bbbac5bee3e291
+      found_by:
+        vector: 3
+        hybrid_rerank: 10
+      seed: true
+    - chunk_id: 5524
+      grade: 2
+      source_id: oa-guardrails
+      chunk_index: 2
+      content_hash: e96b512829ab58fb7c68d29a084442877760ec65868a98e8c0f5e81d60d280d8
+      found_by:
+        bm25: 8
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 5527
+      grade: 2
+      source_id: oa-guardrails
+      chunk_index: 5
+      content_hash: 9201f49142d94857f8aa8a446e4fe6670dc879942c95ca2f426956f78dae799c
+      found_by:
+        vector: 5
+        hybrid: 7
+      seed: false
+    - chunk_id: 7659
+      grade: 2
+      source_id: oa-running
+      chunk_index: 45
+      content_hash: b2b0d329dac9fcbec19ba5e7953e2d81e1d15f75768d9dc62d7cb33e2e709a74
+      found_by:
+        vector: 10
+        hybrid: 5
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 5352
+      grade: 1
+      source_id: oa-agents
+      chunk_index: 16
+      content_hash: e9ab2e592b5f7d56f91baf5b64608e61a54cd7022f616f740600f57ab7ac90b5
+      found_by:
+        vector: 4
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 9
+      seed: false
+    - chunk_id: 5523
+      grade: 1
+      source_id: oa-guardrails
+      chunk_index: 1
+      content_hash: 369b6e7226f6ecaa7b29b593561260e1f55d71802692034aa1a3e4f9c5250ded
+      found_by:
+        vector: 6
+        hybrid: 6
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 5525
+      grade: 1
+      source_id: oa-guardrails
+      chunk_index: 3
+      content_hash: b112b65aab719954a52ffec11c8f326fa73a72149d381a6804d4b2f071cf9049
+      found_by:
+        hybrid: 9
+        hybrid_rerank: 9
+        hybrid_rerank_lite: 8
+      seed: false
+  Q21:
+    category: relational
+    answerable: true
+    pool_size: 16
+    note: 7533 tem tudo (diferença + combinar); 4736 "combining" do lado do Retry
+    relevant:
+    - chunk_id: 4736
+      grade: 2
+      source_id: az-retry
+      chunk_index: 18
+      content_hash: c59964e57d3a97a5b3ecc4ea8714fdd50306177fe1231c1c15faecaa83cba5fc
+      found_by:
+        bm25: 2
+        vector: 2
+        hybrid: 2
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 7533
+      grade: 2
+      source_id: az-circuit-breaker
+      chunk_index: 4
+      content_hash: ae5eae80ae430350467bcf0593c5dad6cc9ad679136b2a0d4b36fa29fa387423
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: true
+    - chunk_id: 4728
+      grade: 1
+      source_id: az-retry
+      chunk_index: 10
+      content_hash: 72146f0d584f44a33983d886934b2907f0a8539608f775ba3e68b62f5c39bc85
+      found_by:
+        hybrid: 8
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 7
+      seed: true
+    - chunk_id: 4732
+      grade: 1
+      source_id: az-retry
+      chunk_index: 14
+      content_hash: ffb76ae536a9a6e41c623d61e9597278449070c1640fc2ef10fbcb52afc3fc2f
+      found_by:
+        hybrid_rerank: 10
+      seed: false
+    - chunk_id: 7529
+      grade: 1
+      source_id: az-circuit-breaker
+      chunk_index: 0
+      content_hash: 5d53b31df4494a07961d8c9ba6925444f2f1926528f05150c4afcb5b32d8c215
+      found_by:
+        vector: 5
+        hybrid: 9
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 7532
+      grade: 1
+      source_id: az-circuit-breaker
+      chunk_index: 3
+      content_hash: 1e7e6dd27b59805ecb768a73acbc1a4fe3a7f9750237e29522cd5a89586449a6
+      found_by:
+        bm25: 9
+        vector: 8
+        hybrid: 7
+        hybrid_rerank: 9
+        hybrid_rerank_lite: 8
+      seed: false
+    - chunk_id: 7549
+      grade: 1
+      source_id: az-circuit-breaker
+      chunk_index: 20
+      content_hash: 95db6e2cd26b47da39a100c9cfcd6798744c1c281225dcfc4b6c4aa24861932d
+      found_by:
+        bm25: 3
+        vector: 4
+        hybrid: 3
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 10
+      seed: false
+    - chunk_id: 7563
+      grade: 1
+      source_id: az-circuit-breaker
+      chunk_index: 34
+      content_hash: 64eb09c1ab34d607c18deac457e34d3408fe24fb5e3f5cc05eac696b5152cfb6
+      found_by:
+        bm25: 7
+        vector: 3
+        hybrid: 4
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 3
+      seed: false
+  Q22:
+    category: relational
+    answerable: true
+    pool_size: 19
+    note: '#16 = tabela "Checkpointer vs. store"'
+    relevant:
+    - chunk_id: 13
+      grade: 2
+      source_id: lg-persistence
+      chunk_index: 0
+      content_hash: a12c76767f9f1edb432a8d031ddfe7f2ffece88596a18b6f2dad91d8bf8589ae
+      found_by:
+        vector: 4
+        hybrid: 9
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 3
+      seed: false
+    - chunk_id: 16
+      grade: 2
+      source_id: lg-persistence
+      chunk_index: 3
+      content_hash: 0c8fec34fd3d73dd61df15ca1da1b2686e041a9b3670a826bb8d6a3750e6ad7e
+      found_by:
+        vector: 6
+        hybrid_rerank: 5
+        hybrid_rerank_lite: 7
+      seed: false
+    - chunk_id: 6405
+      grade: 2
+      source_id: lg-stores
+      chunk_index: 0
+      content_hash: f910c5fd1b5590d4b652fe4d8f68f8279908500db1138f0baedfcd1288020c70
+      found_by:
+        bm25: 7
+        vector: 2
+        hybrid: 3
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 2
+      seed: true
+    - chunk_id: 6414
+      grade: 2
+      source_id: lg-stores
+      chunk_index: 9
+      content_hash: 239ff1867e09f38ddd98f219467771a427a3c2a617ccd2bdadd1bb741eac5fc2
+      found_by:
+        bm25: 1
+        vector: 1
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 14
+      grade: 1
+      source_id: lg-persistence
+      chunk_index: 1
+      content_hash: de87dce3b1e9b90349506e47923a89bd7e006c80fc9d4270ef5cb9ecaf37b37b
+      found_by:
+        vector: 8
+      seed: false
+    - chunk_id: 15
+      grade: 1
+      source_id: lg-persistence
+      chunk_index: 2
+      content_hash: 9684448a03deefdebc622535118025addc40f61a98024b434a47e54c4fa6fb99
+      found_by:
+        bm25: 3
+        hybrid: 5
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 5
+      seed: false
+    - chunk_id: 6342
+      grade: 1
+      source_id: lg-checkpointers
+      chunk_index: 0
+      content_hash: 93d755e509ed075ed3dddd0c69a87865d6d9cea0b5d7807a2ea4a89d233286d4
+      found_by:
+        bm25: 6
+        vector: 7
+        hybrid: 4
+        hybrid_rerank: 8
+        hybrid_rerank_lite: 4
+      seed: false
+  Q23:
+    category: relational
+    answerable: true
+    pool_size: 27
+    note: '#7276 (pgvector Hybrid Search) NENHUMA estratégia achou; BM25 trouxe 9 chunks de instalação do pgvector (termo
+      "pgvector" domina)'
+    relevant:
+    - chunk_id: 3941
+      grade: 2
+      source_id: qd-hybrid-queries
+      chunk_index: 2
+      content_hash: 832d56a50d54b5dec898248c18de7bafd9fa2b86dd94e852d53f4a01db7f5085
+      found_by:
+        vector: 2
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 3
+      seed: true
+    - chunk_id: 7276
+      grade: 2
+      source_id: pgvector-readme
+      chunk_index: 26
+      content_hash: 8331d429e8e8f459c93a11ef38ea5b435393ee71fa8261c727862921f14a5d70
+      found_by: {}
+      seed: true
+    - chunk_id: 2145
+      grade: 1
+      source_id: qd-tune-hybrid
+      chunk_index: 0
+      content_hash: ce4753d846d87522478a92e7c597d52ac50849c5128ebc4c319a474e1994e23b
+      found_by:
+        vector: 9
+        hybrid: 4
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 2217
+      grade: 1
+      source_id: qd-hybrid-tuning
+      chunk_index: 0
+      content_hash: a41a670e1ec9454bcc8dfd714e2363ce2fe248141e74131d7fdb53e86a248347
+      found_by:
+        vector: 6
+      seed: false
+    - chunk_id: 2221
+      grade: 1
+      source_id: qd-hybrid-tuning
+      chunk_index: 4
+      content_hash: 3627ac30dd4fbb83259ea8d52a5990848c5bf9939279c5fc5907d3af53da8c0e
+      found_by:
+        vector: 4
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 2228
+      grade: 1
+      source_id: qd-hybrid-tuning
+      chunk_index: 11
+      content_hash: 0cf33b2abeecea545e764bc91c0ef5c667ab466f4addc5f1ab9b42d218a37384
+      found_by:
+        hybrid: 9
+        hybrid_rerank_lite: 7
+      seed: false
+    - chunk_id: 3939
+      grade: 1
+      source_id: qd-hybrid-queries
+      chunk_index: 0
+      content_hash: 3c6bf4bd28bbbed8d4f408399e616f2e7a932551c1d3eb933439f0bd456ee65c
+      found_by:
+        vector: 1
+        hybrid_rerank: 4
+        hybrid_rerank_lite: 5
+      seed: true
+  Q24:
+    category: relational
+    answerable: true
+    pool_size: 20
+    note: resposta existe nos dois frameworks (LangChain e OpenAI)
+    relevant:
+    - chunk_id: 5345
+      grade: 2
+      source_id: oa-agents
+      chunk_index: 9
+      content_hash: 44a273117bac0a6542a183701e87e38a6fb8140db9a0f283f90c48614c0b513d
+      found_by:
+        vector: 3
+        hybrid: 7
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 5556
+      grade: 2
+      source_id: oa-multi-agent
+      chunk_index: 3
+      content_hash: 3542fcabee6082d13d7c52c01ba628eb9a9f69a1d8de9cfda7777792598bf46e
+      found_by:
+        vector: 10
+        hybrid_rerank_lite: 4
+      seed: false
+    - chunk_id: 5977
+      grade: 2
+      source_id: lc-multi-agent
+      chunk_index: 3
+      content_hash: fa232a6310b7128b917778bec90349f15c235000fc045d8e07116c43f6788a41
+      found_by:
+        vector: 5
+        hybrid: 10
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 3
+      seed: true
+    - chunk_id: 5980
+      grade: 2
+      source_id: lc-multi-agent
+      chunk_index: 6
+      content_hash: 49f35530910517fd1ed064e4c7fadc6cce109be5647f989755ad548e403dd612
+      found_by:
+        vector: 7
+        hybrid_rerank: 9
+      seed: true
+    - chunk_id: 5347
+      grade: 1
+      source_id: oa-agents
+      chunk_index: 11
+      content_hash: eade69f95c605e7c30d2c0a086082f583bfe9be088c22e028693b6e58eedc3bd
+      found_by:
+        bm25: 6
+        hybrid: 5
+        hybrid_rerank_lite: 10
+      seed: false
+    - chunk_id: 5480
+      grade: 1
+      source_id: oa-handoffs
+      chunk_index: 0
+      content_hash: 986ad6f37b759db33fc9ee2768ee93228e283f2ed33095648031d6418fee3d6b
+      found_by:
+        bm25: 3
+        hybrid: 4
+        hybrid_rerank: 6
+        hybrid_rerank_lite: 9
+      seed: true
+    - chunk_id: 5982
+      grade: 1
+      source_id: lc-multi-agent
+      chunk_index: 8
+      content_hash: 4b45c40493d74780332e84fc92dfcb809e37c6077eb76534634d2e1e37bfbd08
+      found_by:
+        bm25: 4
+        hybrid: 9
+      seed: false
+    - chunk_id: 5985
+      grade: 1
+      source_id: lc-multi-agent
+      chunk_index: 11
+      content_hash: 31084e81844c46b218877e595770b22f7dbeeac4f60678312d7277d423bb6987
+      found_by:
+        bm25: 10
+        hybrid_rerank: 7
+      seed: false
+    - chunk_id: 5986
+      grade: 1
+      source_id: lc-multi-agent
+      chunk_index: 12
+      content_hash: 9a85a4ebdf30786dc66bc8dd29e64544f9f0e8a500cd4dae2a09c29ba74c7c9b
+      found_by:
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 2
+      seed: false
+    - chunk_id: 5987
+      grade: 1
+      source_id: lc-multi-agent
+      chunk_index: 13
+      content_hash: ef59694acf140d5fcba4df0d1f5c6b06317e2a8d07df35fb46a32e015e715e39
+      found_by:
+        bm25: 9
+        hybrid_rerank: 8
+      seed: false
+    - chunk_id: 6012
+      grade: 1
+      source_id: lc-handoffs
+      chunk_index: 0
+      content_hash: 5b02b852f7bf54d97b8dae43a162f8093ac2c0d9cd14030a295c31f225cfbd74
+      found_by:
+        bm25: 2
+        vector: 6
+        hybrid: 1
+        hybrid_rerank: 10
+      seed: false
+  Q25:
+    category: relational
+    answerable: true
+    pool_size: 20
+    note: '#7170 (Sampling deprecated, SEP-2577) só o BM25 achou, e no rank 10'
+    relevant:
+    - chunk_id: 2436
+      grade: 2
+      source_id: mcp-client-concepts
+      chunk_index: 15
+      content_hash: 2674d4af9660d71580280752f450abc258c2d9d5012b44610567d6da451092ce
+      found_by:
+        bm25: 7
+        hybrid: 6
+        hybrid_rerank: 6
+      seed: false
+    - chunk_id: 6963
+      grade: 2
+      source_id: mcp-architecture
+      chunk_index: 12
+      content_hash: 7d335879becda80c7f9a546ef6ec596f77b9433034409a6eb411d48f3ef67650
+      found_by:
+        bm25: 3
+        vector: 2
+        hybrid: 1
+        hybrid_rerank: 1
+        hybrid_rerank_lite: 1
+      seed: false
+    - chunk_id: 7170
+      grade: 2
+      source_id: mcp-sampling
+      chunk_index: 0
+      content_hash: c1600072116c7fbe60ba7b6d3ab25508c5ee12027b47eda091882639f42f4c2a
+      found_by:
+        bm25: 10
+      seed: true
+    - chunk_id: 7171
+      grade: 2
+      source_id: mcp-sampling
+      chunk_index: 1
+      content_hash: c1f83a0c80f1a7ebfe04910329dc9c4cee26e35092d9037ab1ecb53d229afd8a
+      found_by:
+        bm25: 9
+        vector: 9
+        hybrid: 5
+        hybrid_rerank: 8
+      seed: false
+    - chunk_id: 7201
+      grade: 2
+      source_id: mcp-elicitation
+      chunk_index: 0
+      content_hash: a48ec4c287ff829485772cc7b3fa0d15c422af9e6410c4917cca34698c83f653
+      found_by:
+        vector: 1
+        hybrid: 9
+        hybrid_rerank: 7
+        hybrid_rerank_lite: 9
+      seed: true
+    - chunk_id: 7172
+      grade: 1
+      source_id: mcp-sampling
+      chunk_index: 2
+      content_hash: 6dcc7bc991e1bb524f03228d128963c30fda0d971f2ad5a876e52ec7029a93b5
+      found_by:
+        bm25: 1
+        vector: 6
+        hybrid: 2
+        hybrid_rerank: 3
+        hybrid_rerank_lite: 8
+      seed: false
+    - chunk_id: 7202
+      grade: 1
+      source_id: mcp-elicitation
+      chunk_index: 1
+      content_hash: 0116f67e561a113e8c18310c526e396877dd4a70275cdacd24aaa45a83f7af21
+      found_by:
+        vector: 3
+        hybrid: 10
+        hybrid_rerank: 2
+        hybrid_rerank_lite: 4
+      seed: false
+  Q26:
+    category: unanswerable
+    answerable: false
+    pool_size: 19
+    note: 'sem resposta: nenhum chunk fala de Elasticsearch (Qdrant shard_number = outro sistema)'
+    relevant: []
+  Q27:
+    category: unanswerable
+    answerable: false
+    pool_size: 22
+    note: 'sem resposta: nenhum chunk cita DiskANN; pgvector só tem HNSW/IVFFlat'
+    relevant: []
+  Q28:
+    category: unanswerable
+    answerable: false
+    pool_size: 27
+    note: 'sem resposta: nenhum chunk cita AWS Lambda/deploy serverless'
+    relevant: []
+  Q29:
+    category: unanswerable
+    answerable: false
+    pool_size: 16
+    note: 'sem resposta: nenhum chunk trata de eleição de líder'
+    relevant: []
+  Q30:
+    category: unanswerable
+    answerable: false
+    pool_size: 22
+    note: 'sem resposta: nenhum chunk cita llama.cpp; LIMÍTROFE #5722 (oa-tracing) mostra AnyLLMModel p/ modelos não-OpenAI
+      — deixei 0, revisar'
+    relevant: []

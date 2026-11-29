@@ -1,0 +1,163 @@
+# CORPUS DO LAB01 — aprovado pelo usuário em 2026-11-27 (v1). URLs tiradas dos sitemaps oficiais.
+# Critérios: 6 temas da arquitetura do lab, páginas RELACIONADAS dentro de cada tema
+# (distratores), uma única versão por documentação (MCP publica 6 versões da mesma doc),
+# equilíbrio por nº de chunks entre temas.
+# license: o que conferimos; "a confirmar" = verificar antes de citar trechos no post.
+# Atribuição: o post deve citar a fonte de qualquer trecho reproduzido.
+
+sources:
+
+  # ───────────────────────── 1. LangChain e LangGraph ─────────────────────────
+  # license: MIT (langchain-ai/docs) — a confirmar
+  - {id: lg-overview,        topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/overview}
+  - {id: lg-persistence,     topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/persistence}
+  - {id: lg-checkpointers,   topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/checkpointers}
+  - {id: lg-stores,          topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/stores}
+  - {id: lg-interrupts,      topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/interrupts}
+  - {id: lg-time-travel,     topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/use-time-travel}
+  - {id: lg-streaming,       topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/streaming}
+  - {id: lg-state,           topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/graph-api-state}
+  - {id: lg-nodes,           topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/graph-api-nodes}
+  - {id: lg-send-command,    topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/graph-api-send-command}
+  - {id: lg-control-flow,    topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow}
+  - {id: lg-functional-api,  topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/functional-api}
+  - {id: lg-subgraphs,       topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/use-subgraphs}
+  - {id: lg-fault-tolerance, topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/fault-tolerance}
+  - {id: lg-pregel,          topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langgraph/pregel}
+  - {id: lc-overview,        topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langchain/overview}
+  - {id: lc-messages,        topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langchain/messages}
+  - {id: lc-structured,      topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langchain/structured-output}
+  - {id: lc-short-memory,    topic: langchain-langgraph, url: https://docs.langchain.com/oss/python/langchain/short-term-memory}
+
+  # ───────────────────────── 2. RAG e embeddings ─────────────────────────
+  # LangChain: MIT (a confirmar) · LlamaIndex: MIT · Ragas: Apache-2.0 · Qdrant docs: a confirmar
+  - {id: lc-retrieval-opt,   topic: rag-embeddings, url: https://docs.langchain.com/oss/python/langchain/retrieval-optimization}
+  - {id: lc-chunking,        topic: rag-embeddings, url: https://docs.langchain.com/oss/python/langchain/chunking}
+  - {id: lc-knowledge-base,  topic: rag-embeddings, url: https://docs.langchain.com/oss/python/langchain/knowledge-base}
+  - {id: lg-agentic-rag,     topic: rag-embeddings, url: https://docs.langchain.com/oss/python/langgraph/agentic-rag}
+  - {id: li-vector-index,    topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/indexing/vector_store_index/}
+  - {id: li-node-parsers,    topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/loading/node_parsers/modules/}
+  - {id: li-ingestion,       topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/loading/ingestion_pipeline/}
+  - {id: li-docs-nodes,      topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/loading/documents_and_nodes/}
+  - {id: li-retrievers,      topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/querying/retriever/}
+  - {id: li-retriever-modes, topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/querying/retriever/retriever_modes/}
+  - {id: li-postprocessors,  topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/querying/node_postprocessors/node_postprocessors/}
+  - {id: li-synthesizers,    topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/querying/response_synthesizers/}
+  - {id: li-evaluating,      topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/understanding/evaluating/evaluating/}
+  - {id: rg-ctx-precision,   topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/}
+  - {id: rg-ctx-recall,      topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/}
+  - {id: rg-faithfulness,    topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/}
+  - {id: rg-answer-relev,    topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/answer_relevance/}
+  - {id: rg-noise-sens,      topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/noise_sensitivity/}
+  - {id: rg-testset-rag,     topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/test_data_generation/rag/}
+  - {id: qd-choose-embed,    topic: rag-embeddings, url: https://qdrant.tech/documentation/search-design/choose-embedding-model/}
+  - {id: qd-retrieval-relev, topic: rag-embeddings, url: https://qdrant.tech/documentation/search-evaluation/retrieval-relevance/}
+
+  # reforço do tema RAG (avaliação, reranking, busca híbrida)
+  - {id: rg-metrics-overview,topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/overview/}
+  - {id: rg-entities-recall, topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_entities_recall/}
+  - {id: rg-factual,         topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/factual_correctness/}
+  - {id: rg-semantic-sim,    topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/semantic_similarity/}
+  - {id: rg-traditional,     topic: rag-embeddings, url: https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/traditional/}
+  - {id: li-metadata-extr,   topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/indexing/metadata_extraction/}
+  - {id: li-index-guide,     topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/indexing/index_guide/}
+  - {id: li-retrievers-list, topic: rag-embeddings, url: https://developers.llamaindex.ai/python/framework/module_guides/querying/retriever/retrievers/}
+  - {id: qd-pipeline-quality,topic: rag-embeddings, url: https://qdrant.tech/documentation/search-evaluation/pipeline-output-quality/}
+  - {id: qd-rerank-semantic, topic: rag-embeddings, url: https://qdrant.tech/documentation/search-precision/reranking-semantic-search/}
+  - {id: qd-tune-hybrid,     topic: rag-embeddings, url: https://qdrant.tech/documentation/search-tuning/how-to-tune-hybrid-search/}
+  - {id: qd-candidate-depth, topic: rag-embeddings, url: https://qdrant.tech/documentation/search-tuning/candidate-depth/}
+  - {id: qd-hybrid-tuning,   topic: rag-embeddings, url: https://qdrant.tech/documentation/search-tuning/hybrid-search/}
+
+  # ───────────────────────── 3. MCP (somente spec/doc 2026-07-28) ─────────────────────────
+  # license: a confirmar (modelcontextprotocol/modelcontextprotocol)
+  - {id: mcp-intro,          topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro}
+  - {id: mcp-architecture,   topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture}
+  - {id: mcp-server-concepts,topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts}
+  - {id: mcp-client-concepts,topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/learn/client-concepts}
+  - {id: mcp-versioning,     topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning}
+  - {id: mcp-sec-best,       topic: mcp, url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices}
+  - {id: mcp-spec-arch,      topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/architecture}
+  - {id: mcp-stdio,          topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio}
+  - {id: mcp-streamable-http,topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http}
+  - {id: mcp-authorization,  topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization}
+  - {id: mcp-tools,          topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/server/tools}
+  - {id: mcp-resources,      topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/server/resources}
+  - {id: mcp-prompts,        topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/server/prompts}
+  - {id: mcp-sampling,       topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/client/sampling}
+  - {id: mcp-elicitation,    topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation}
+  - {id: mcp-roots,          topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/client/roots}
+  - {id: mcp-pagination,     topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/pagination}
+  - {id: mcp-cancellation,   topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation}
+  - {id: mcp-progress,       topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress}
+  - {id: mcp-changelog,      topic: mcp, url: https://modelcontextprotocol.io/specification/2026-07-28/changelog}
+  - {id: lc-mcp,             topic: mcp, url: https://docs.langchain.com/oss/python/langchain/mcp}
+
+  # ───────────────────────── 4. Bancos vetoriais e busca ─────────────────────────
+  # pgvector: PostgreSQL License · PostgreSQL docs: PostgreSQL License · Qdrant/Weaviate docs: a confirmar
+  - {id: pgvector-readme,    topic: vector-databases, url: https://github.com/pgvector/pgvector}
+  - {id: pg-ts-intro,        topic: vector-databases, url: https://www.postgresql.org/docs/current/textsearch-intro.html}
+  - {id: pg-ts-controls,     topic: vector-databases, url: https://www.postgresql.org/docs/current/textsearch-controls.html}
+  - {id: pg-ts-tables,       topic: vector-databases, url: https://www.postgresql.org/docs/current/textsearch-tables.html}
+  - {id: pg-ts-indexes,      topic: vector-databases, url: https://www.postgresql.org/docs/current/textsearch-indexes.html}
+  - {id: pg-ts-dictionaries, topic: vector-databases, url: https://www.postgresql.org/docs/current/textsearch-dictionaries.html}
+  - {id: qd-collections,     topic: vector-databases, url: https://qdrant.tech/documentation/manage-data/collections/}
+  - {id: qd-points,          topic: vector-databases, url: https://qdrant.tech/documentation/manage-data/points/}
+  - {id: qd-indexing,        topic: vector-databases, url: https://qdrant.tech/documentation/manage-data/indexing/}
+  - {id: qd-quantization,    topic: vector-databases, url: https://qdrant.tech/documentation/manage-data/quantization/}
+  - {id: qd-filtering,       topic: vector-databases, url: https://qdrant.tech/documentation/search/filtering/}
+  - {id: qd-hybrid-queries,  topic: vector-databases, url: https://qdrant.tech/documentation/search/hybrid-queries/}
+  - {id: qd-sparse,          topic: vector-databases, url: https://qdrant.tech/documentation/search/text-search/sparse-vector-search/}
+  - {id: qd-reranker-worth,  topic: vector-databases, url: https://qdrant.tech/documentation/search-tuning/when-a-reranker-is-worth-it/}
+  - {id: wv-vector-index,    topic: vector-databases, url: https://docs.weaviate.io/weaviate/concepts/vector-index}
+  - {id: wv-inverted-index,  topic: vector-databases, url: https://docs.weaviate.io/weaviate/concepts/indexing/inverted-index}
+  - {id: wv-hybrid-concept,  topic: vector-databases, url: https://docs.weaviate.io/weaviate/concepts/search/hybrid-search}
+  - {id: wv-bm25,            topic: vector-databases, url: https://docs.weaviate.io/weaviate/search/bm25}
+  - {id: wv-quantization,    topic: vector-databases, url: https://docs.weaviate.io/weaviate/concepts/vector-quantization}
+  - {id: wv-reranking,       topic: vector-databases, url: https://docs.weaviate.io/weaviate/concepts/reranking}
+
+  # ───────────────────────── 5. Arquitetura de software ─────────────────────────
+  # license: CC BY 4.0 (MicrosoftDocs/architecture-center) — a confirmar
+  - {id: az-cqrs,            topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs}
+  - {id: az-event-sourcing,  topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing}
+  - {id: az-saga,            topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/saga}
+  - {id: az-compensating,    topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction}
+  - {id: az-circuit-breaker, topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker}
+  - {id: az-retry,           topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/retry}
+  - {id: az-bulkhead,        topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead}
+  - {id: az-throttling,      topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling}
+  - {id: az-strangler-fig,   topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig}
+  - {id: az-anti-corruption, topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer}
+  - {id: az-bff,             topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends}
+  - {id: az-gateway-routing, topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing}
+  - {id: az-cache-aside,     topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside}
+  - {id: az-materialized,    topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view}
+  - {id: az-pub-sub,         topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber}
+  - {id: az-competing,       topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers}
+  - {id: az-queue-leveling,  topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling}
+  - {id: az-idempotent,      topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer}
+  - {id: az-sidecar,         topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/sidecar}
+  - {id: az-ambassador,      topic: software-architecture, url: https://learn.microsoft.com/en-us/azure/architecture/patterns/ambassador}
+
+  # ───────────────────────── 6. Engenharia de agentes ─────────────────────────
+  # OpenAI Agents SDK: MIT (a confirmar) · 12-factor-agents: CC BY-SA 4.0 (conteúdo) · LangChain: MIT (a confirmar)
+  - {id: oa-agents,          topic: agent-engineering, url: https://openai.github.io/openai-agents-python/agents/}
+  - {id: oa-running,         topic: agent-engineering, url: https://openai.github.io/openai-agents-python/running_agents/}
+  - {id: oa-handoffs,        topic: agent-engineering, url: https://openai.github.io/openai-agents-python/handoffs/}
+  - {id: oa-guardrails,      topic: agent-engineering, url: https://openai.github.io/openai-agents-python/guardrails/}
+  - {id: oa-multi-agent,     topic: agent-engineering, url: https://openai.github.io/openai-agents-python/multi_agent/}
+  - {id: oa-context,         topic: agent-engineering, url: https://openai.github.io/openai-agents-python/context/}
+  - {id: oa-sessions,        topic: agent-engineering, url: https://openai.github.io/openai-agents-python/sessions/}
+  - {id: oa-tracing,         topic: agent-engineering, url: https://openai.github.io/openai-agents-python/tracing/}
+  - {id: oa-hitl,            topic: agent-engineering, url: https://openai.github.io/openai-agents-python/human_in_the_loop/}
+  - {id: f12-context-window, topic: agent-engineering, url: https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-03-own-your-context-window.md}
+  - {id: f12-unify-state,    topic: agent-engineering, url: https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-05-unify-execution-state.md}
+  - {id: f12-control-flow,   topic: agent-engineering, url: https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-08-own-your-control-flow.md}
+  - {id: f12-compact-errors, topic: agent-engineering, url: https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-09-compact-errors.md}
+  - {id: f12-small-agents,   topic: agent-engineering, url: https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-10-small-focused-agents.md}
+  - {id: lc-context-eng,     topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/context-engineering}
+  - {id: lc-multi-agent,     topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/multi-agent}
+  - {id: lc-handoffs,        topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs}
+  - {id: lc-subagents,       topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/multi-agent/subagents}
+  - {id: lc-hitl,            topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/human-in-the-loop}
+  - {id: lc-guardrails,      topic: agent-engineering, url: https://docs.langchain.com/oss/python/langchain/guardrails}
+  - {id: lg-workflows-agents,topic: agent-engineering, url: https://docs.langchain.com/oss/python/langgraph/workflows-agents}

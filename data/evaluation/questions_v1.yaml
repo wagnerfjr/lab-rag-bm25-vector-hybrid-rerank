@@ -1,0 +1,331 @@
+# Gabarito v1 — LAB01 (corpus v1 congelado em 2026-11-28: 135 docs, 3.080 chunks)
+#
+# 30 perguntas em PORTUGUÊS natural sobre documentação em INGLÊS (cenário cross-lingual).
+# Mistura do desenho do usuário: 10 direct / 10 lexical_exact / 5 relational / 5 unanswerable.
+#
+# Campos:
+#   category          direct | lexical_exact | relational | unanswerable
+#   reference_answer  resposta de referência (PT), escrita a partir dos snapshots data/raw/
+#                     — usada pelo Ragas (Context Recall, Factual Correctness)
+#   expected_sources  documentos onde a resposta está (hipótese do autor; o pooling confirma)
+#   seed_phrases      trechos literais (case-insensitive) que localizam o chunk certo dentro
+#                     de expected_sources. Entram no pool MESMO que nenhum retriever os traga
+#                     — sem isso, um chunk que todas as estratégias erram (ex.: hnsw.ef_search
+#                     no smoke test) ficaria fora do gabarito e ninguém seria penalizado.
+#   answerable=false  nenhum chunk relevante; o certo é o sistema dizer que não sabe.
+#                     Tema verificado por grep como ausente do corpus.
+#
+# Os chunks relevantes (com nota 0/1/2) NÃO ficam aqui: vão para
+# data/evaluation/judgments_v1.yaml depois do pooling + revisão.
+
+questions:
+
+  # ---------------------------------------------------------------- lexical_exact (10)
+  - id: Q01
+    category: lexical_exact
+    topic: langchain-langgraph
+    question: "Para que serve o thread_id no config quando uso um checkpointer no LangGraph, e existe algum limite de tamanho para ele no PostgresSaver?"
+    reference_answer: "O thread_id identifica a thread (conversa) cujo estado o checkpointer salva e recupera; é passado em config['configurable']['thread_id']. No PostgresSaver/AsyncPostgresSaver ele fica numa coluna de tamanho limitado: valores acima de 255 caracteres geram erro no banco; a recomendação é usar um UUID ou hash."
+    expected_sources: [lg-persistence]
+    seed_phrases: ["Pass a thread_id in graph config", "Keep thread_id values under 255 characters"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q02
+    category: lexical_exact
+    topic: vector-databases
+    question: "O que o hnsw.ef_search controla no pgvector e qual é o valor padrão?"
+    reference_answer: "hnsw.ef_search é o tamanho da lista dinâmica de candidatos usada na busca HNSW (padrão 40). Valores maiores melhoram o recall ao custo de velocidade; pode ser ajustado com SET hnsw.ef_search ou SET LOCAL dentro de uma transação. Ele também limita quantos resultados uma consulta pode retornar, o que afeta consultas com filtro."
+    expected_sources: [pgvector-readme]
+    seed_phrases: ["SET hnsw.ef_search = 100", "which is 40 by default", "default hnsw.ef_search of 40"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q03
+    category: lexical_exact
+    topic: rag-embeddings
+    question: "Para que servem o SentenceWindowNodeParser e o MetadataReplacementNodePostProcessor no LlamaIndex?"
+    reference_answer: "O SentenceWindowNodeParser divide os documentos em sentenças individuais e guarda nos metadados de cada nó uma 'janela' com as sentenças vizinhas (invisível para o LLM e para o embedding). Isso gera embeddings de escopo bem específico; depois, o MetadataReplacementNodePostProcessor troca a sentença pela janela de contexto antes de enviar o nó ao LLM."
+    expected_sources: [li-node-parsers]
+    seed_phrases: ["SentenceWindowNodeParser is similar to other node parsers"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q04
+    category: lexical_exact
+    topic: mcp
+    question: "No MCP, quando o resultado de uma tool vem com isError: true, o que isso significa?"
+    reference_answer: "isError: true indica um erro de execução da ferramenta (falha de API, entrada inválida, erro de regra de negócio) reportado DENTRO do resultado da tool, com feedback acionável para o modelo se corrigir e tentar de novo — diferente de erros de protocolo JSON-RPC."
+    expected_sources: [mcp-tools]
+    seed_phrases: ["They are reported in tool results with isError: true"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q05
+    category: lexical_exact
+    topic: mcp
+    question: "Para que serve o cabeçalho MCP-Protocol-Version no transporte Streamable HTTP e o que acontece se ele não bater com o corpo da requisição?"
+    reference_answer: "Toda requisição POST ao endpoint MCP deve incluir o cabeçalho MCP-Protocol-Version (ex.: 2026-07-28). O valor precisa coincidir com o campo io.modelcontextprotocol/protocolVersion do _meta no corpo; se não coincidir, o servidor deve rejeitar com 400 Bad Request."
+    expected_sources: [mcp-streamable-http]
+    seed_phrases: ["MUST include an MCP-Protocol-Version header"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q06
+    category: lexical_exact
+    topic: langchain-langgraph
+    question: "Como uso o Command com goto no LangGraph para atualizar o estado e escolher o próximo nó ao mesmo tempo?"
+    reference_answer: "Um nó pode retornar Command(update={...}, goto='nome_do_no'): o update altera o estado e o goto define o próximo nó, combinando atualização de estado e roteamento num só passo (o destino pode ser calculado dinamicamente). Com graph=Command.PARENT, o goto pode apontar para um nó do grafo pai a partir de um subgrafo."
+    expected_sources: [lg-send-command]
+    seed_phrases: ['goto="my_other_node"', 'goto="other_subgraph"']
+    answerable: true
+    difficulty: medium
+
+  - id: Q07
+    category: lexical_exact
+    topic: vector-databases
+    question: "No full-text search do PostgreSQL, qual a diferença entre to_tsquery, plainto_tsquery e websearch_to_tsquery?"
+    reference_answer: "to_tsquery dá acesso a mais recursos (operadores) mas é menos tolerante com a entrada. plainto_tsquery recebe texto sem formatação, normaliza as palavras como o to_tsvector e insere o operador & (AND) entre elas. websearch_to_tsquery aceita uma sintaxe estilo buscador (texto simples é válido e reconhece alguns operadores) e nunca gera erro de sintaxe, por isso serve para entrada bruta do usuário."
+    expected_sources: [pg-ts-controls]
+    seed_phrases: ["PostgreSQL provides the functions to_tsquery, plainto_tsquery", "plainto_tsquery transforms the unformatted text", "websearch_to_tsquery creates a tsquery value"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q08
+    category: lexical_exact
+    topic: vector-databases
+    question: "O que faz o parâmetro rescore na busca com quantização do Qdrant?"
+    reference_answer: "Rescoring reavalia os melhores resultados usando os vetores originais (não quantizados), recuperando a precisão perdida na compressão; melhora a qualidade mas pode deixar a busca mais lenta por ler os vetores originais. Em profundidades de bits menores o Qdrant faz rescore por padrão, e o parâmetro de busca rescore permite sobrescrever esse padrão por consulta."
+    expected_sources: [qd-quantization]
+    seed_phrases: ["Rescoring re-evaluates the top search results", "set the rescore search parameter"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q09
+    category: lexical_exact
+    topic: agent-engineering
+    question: "No OpenAI Agents SDK, para que serve o handoff_description de um agente?"
+    reference_answer: "Quando se passa um Agent diretamente em handoffs, o handoff_description (se definido) é anexado à descrição padrão da ferramenta de handoff, dando ao modelo uma dica de quando escolher aquele handoff sem precisar criar um objeto handoff() completo. Handoffs aparecem para o LLM como ferramentas (ex.: transfer_to_refund_agent)."
+    expected_sources: [oa-handoffs]
+    seed_phrases: ["handoff_description (when set) is appended"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q10
+    category: lexical_exact
+    topic: rag-embeddings
+    question: "No Ragas, qual a diferença entre as métricas ContextPrecision e ContextUtilization?"
+    reference_answer: "As duas avaliam se os contextos recuperados são úteis e bem ranqueados (média da precision@k), mas ContextPrecision compara cada contexto com uma resposta de referência, enquanto ContextUtilization compara com a resposta gerada — para quando não há referência."
+    expected_sources: [rg-ctx-precision]
+    seed_phrases: ["The ContextPrecision metric evaluates", "The ContextUtilization metric evaluates"]
+    answerable: true
+    difficulty: medium
+
+  # ---------------------------------------------------------------- direct (10)
+  - id: Q11
+    category: direct
+    topic: software-architecture
+    question: "Em que situações não vale a pena usar CQRS?"
+    reference_answer: "Quando o domínio ou as regras de negócio são simples, ou quando uma interface e um acesso a dados no estilo CRUD simples já bastam."
+    expected_sources: [az-cqrs]
+    seed_phrases: ["This pattern might not be suitable when"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q12
+    category: direct
+    topic: software-architecture
+    question: "Quais são as duas formas de implementar uma saga e como elas diferem?"
+    reference_answer: "Coreografia e orquestração. Na coreografia os serviços trocam eventos sem controlador central: cada transação local publica eventos de domínio que disparam transações em outros serviços. Na orquestração um orquestrador central diz aos participantes quais transações locais executar e trata falhas com transações de compensação."
+    expected_sources: [az-saga]
+    seed_phrases: ["two typical saga implementation approaches are choreography and orchestration", "In the choreography approach"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q13
+    category: direct
+    topic: software-architecture
+    question: "Que problema o padrão Strangler Fig resolve numa migração de sistema legado?"
+    reference_answer: "Substituir um sistema legado complexo de uma vez é difícil; o padrão migra de forma incremental, trocando funcionalidades específicas por novos serviços enquanto o sistema antigo atende o que ainda não foi migrado (normalmente atrás de uma fachada/proxy que roteia as requisições), até o novo sistema cobrir tudo e o antigo poder ser desligado."
+    expected_sources: [az-strangler-fig]
+    seed_phrases: ["Incrementally migrate a legacy system", "It's difficult to replace an entire complex system"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q14
+    category: direct
+    topic: mcp
+    question: "Como funciona a troca de mensagens no transporte stdio do MCP e para que o servidor pode usar o stderr?"
+    reference_answer: "O cliente inicia o servidor como subprocesso e as mensagens JSON-RPC trafegam por stdin/stdout, uma por linha (delimitadas por quebra de linha, sem quebras internas). O servidor pode escrever no stderr para logs (informativos, debug, erro) e o cliente não deve assumir que saída no stderr indica erro."
+    expected_sources: [mcp-stdio]
+    seed_phrases: ["Messages are delimited by newlines", "MAY write UTF-8 strings to stderr"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q15
+    category: direct
+    topic: langchain-langgraph
+    question: "Como faço o grafo parar no meio da execução para esperar a aprovação de uma pessoa antes de continuar?"
+    reference_answer: "Com interrupts: chamando interrupt() no ponto desejado (payload serializável em JSON), o LangGraph salva o estado do grafo na camada de persistência (exige checkpointer e thread_id) e espera indefinidamente; a execução é retomada enviando a resposta humana com Command(resume=...)."
+    expected_sources: [lg-interrupts]
+    seed_phrases: ["Interrupts allow you to pause graph execution", "To call interrupt() where you want to pause"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q16
+    category: direct
+    topic: rag-embeddings
+    question: "O que a métrica de fidelidade (faithfulness) do Ragas mede e como o score é calculado?"
+    reference_answer: "Mede se a resposta é factualmente consistente com o contexto recuperado: identifica as afirmações (claims) da resposta, verifica se cada uma pode ser inferida do contexto e calcula claims suportadas / total de claims (0 a 1)."
+    expected_sources: [rg-faithfulness]
+    seed_phrases: ["A response is considered faithful if all its claims"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q17
+    category: direct
+    topic: vector-databases
+    question: "Na busca híbrida do Weaviate, como se controla o peso entre a busca por palavra-chave e a vetorial?"
+    reference_answer: "Pelo parâmetro alpha, de 0 a 1: 0 = só palavra-chave (BM25), abaixo de 0,5 mais peso para palavra-chave, 0,5 = pesos iguais, acima de 0,5 mais peso para o vetor, 1 = só vetorial. O padrão é 0,75."
+    expected_sources: [wv-hybrid-concept]
+    seed_phrases: ["The alpha value determines the weight"]
+    answerable: true
+    difficulty: easy
+
+  - id: Q18
+    category: direct
+    topic: agent-engineering
+    question: "O que o 12-factor agents quer dizer com ser dono da própria janela de contexto?"
+    reference_answer: "Que você não precisa usar o formato padrão de mensagens: em qualquer momento a entrada do LLM é 'eis o que aconteceu até agora, qual o próximo passo', e tudo é engenharia de contexto — LLMs são funções sem estado, então controlar exatamente o que entra (prompt, instruções, documentos, histórico, erros, formato) é o que produz as melhores saídas."
+    expected_sources: [f12-context-window]
+    seed_phrases: ["You don't necessarily need to use standard message-based formats", "Everything is context engineering"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q19
+    category: direct
+    topic: rag-embeddings
+    question: "Como saber se vale a pena colocar um reranker no meu pipeline de busca?"
+    reference_answer: "Medindo o ganho possível antes: reordenar idealmente os candidatos que o pipeline já recupera e comparar com o resultado atual (ex.: nDCG@10). A diferença é tudo o que um estágio de ranking melhor pode recuperar; uma diferença grande indica que vale investir no reranker. Cross-encoders leem pergunta e candidato juntos, mas custam uma passada por candidato, por isso ficam no estágio de reranking."
+    expected_sources: [qd-reranker-worth]
+    seed_phrases: ["Score those candidates as if they were perfectly ordered", "A wide gap means a better order is worth chasing"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q20
+    category: direct
+    topic: agent-engineering
+    question: "O que são guardrails de entrada e de saída no OpenAI Agents SDK e o que acontece quando um deles é acionado?"
+    reference_answer: "Guardrails de entrada rodam sobre a entrada inicial do usuário (só no primeiro agente da cadeia) e os de saída sobre a resposta final (só no agente que a produz). Se o tripwire é acionado, é lançada uma exceção (ex.: InputGuardrailTripwireTriggered). Podem rodar em paralelo ao agente (menor latência) ou em modo bloqueante, que impede o agente de executar e gastar tokens."
+    expected_sources: [oa-guardrails]
+    seed_phrases: ["Input guardrails run on the initial user input", "If true, an InputGuardrailTripwireTriggered exception is raised"]
+    answerable: true
+    difficulty: medium
+
+  # ---------------------------------------------------------------- relational (5)
+  - id: Q21
+    category: relational
+    topic: software-architecture
+    question: "Qual a diferença entre os padrões Retry e Circuit Breaker e como dá para usá-los juntos?"
+    reference_answer: "O Retry repete uma operação esperando que ela acabe dando certo (falhas transitórias); o Circuit Breaker impede a aplicação de executar uma operação que provavelmente vai falhar. Podem ser combinados chamando a operação via Retry através de um circuit breaker, e o Retry deve parar de tentar quando o circuit breaker indicar que a falha não é transitória."
+    expected_sources: [az-circuit-breaker, az-retry]
+    seed_phrases: ["serves a different purpose than the Retry pattern", "prevent further requests going to the same resource"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q22
+    category: relational
+    topic: langchain-langgraph
+    question: "Qual a diferença entre checkpointer e store no LangGraph e quando usar cada um?"
+    reference_answer: "O checkpointer salva o estado completo do grafo por thread (memória de curto prazo de uma conversa: retomar, time travel, interrupts). A store guarda dados chave-valor arbitrários acessíveis de qualquer thread (memória de longo prazo: preferências do usuário, fatos que devem sobreviver além de uma conversa). Eles se complementam."
+    expected_sources: [lg-stores, lg-persistence, lg-checkpointers]
+    seed_phrases: ["stores provide cross-thread long-term memory", "Unlike checkpointers, which save the full graph state"]
+    answerable: true
+    difficulty: medium
+
+  - id: Q23
+    category: relational
+    topic: vector-databases
+    question: "Como se faz busca híbrida no pgvector comparado com o Qdrant?"
+    reference_answer: "No pgvector não há busca híbrida embutida: combina-se a busca vetorial com o full-text search do Postgres (tsvector/tsquery, ts_rank_cd) e os resultados são fundidos na aplicação com Reciprocal Rank Fusion ou um cross-encoder. No Qdrant a Query API faz isso nativamente: subconsultas via prefetch (ex.: densa e esparsa) e fusão no servidor com RRF ou DBSF."
+    expected_sources: [pgvector-readme, qd-hybrid-queries]
+    seed_phrases: ["Use together with Postgres full-text search for hybrid search", "You can use Reciprocal Rank Fusion or a cross-encoder", "its main building block is the prefetch parameter", "Qdrant has a few ways of fusing the results"]
+    answerable: true
+    difficulty: hard
+
+  - id: Q24
+    category: relational
+    topic: agent-engineering
+    question: "Em sistemas multiagente, qual a diferença entre usar subagentes e usar handoffs?"
+    reference_answer: "Com subagentes, um agente principal coordena os outros como ferramentas: todo o roteamento passa por ele, que decide quando e como chamar cada subagente e recebe o resultado de volta. Com handoffs, o controle é transferido: chamadas de ferramenta mudam uma variável de estado que troca o agente ativo (ou suas ferramentas e prompt), e o novo agente passa a conduzir a conversa."
+    expected_sources: [lc-multi-agent, lc-subagents, lc-handoffs, oa-multi-agent, oa-handoffs]
+    seed_phrases: ["A main agent coordinates subagents as tools", "Tool calls update a state variable that triggers routing", "Handoffs allow an agent to delegate tasks to another agent"]
+    answerable: true
+    difficulty: hard
+
+  - id: Q25
+    category: relational
+    topic: mcp
+    question: "Qual a diferença entre sampling e elicitation no MCP? Ainda devo implementar sampling num servidor novo?"
+    reference_answer: "Os dois são recursos do cliente que o servidor pode pedir: sampling permite ao servidor solicitar uma geração (completion) ao modelo de linguagem via cliente; elicitation permite ao servidor pedir informações adicionais ao USUÁRIO via cliente, que mantém o controle da interação. Na versão 2026-07-28 o sampling está depreciado (SEP-2577): implementações novas não devem adotá-lo e as existentes devem migrar para integração direta com as APIs dos provedores de LLM."
+    expected_sources: [mcp-sampling, mcp-elicitation]
+    seed_phrases: ["The Sampling feature is deprecated as of protocol version", "standardized way for servers to request additional information from users"]
+    answerable: true
+    difficulty: hard
+
+  # ---------------------------------------------------------------- unanswerable (5)
+  # Vizinhos dos temas do corpus (distratores fortes), mas a resposta NÃO está na base.
+  - id: Q26
+    category: unanswerable
+    topic: vector-databases
+    question: "Como configuro o número de shards e réplicas de um índice no Elasticsearch?"
+    reference_answer: null
+    expected_sources: []
+    seed_phrases: []
+    answerable: false
+    difficulty: medium
+    note: "grep 'elasticsearch' = 0 docs. Distratores: shards/replicação do Qdrant (qd-collections)."
+
+  - id: Q27
+    category: unanswerable
+    topic: vector-databases
+    question: "Como crio um índice DiskANN no pgvector?"
+    reference_answer: null
+    expected_sources: []
+    seed_phrases: []
+    answerable: false
+    difficulty: hard
+    note: "pgvector só tem HNSW e IVFFlat (DiskANN é do pgvectorscale, fora do corpus). grep 'diskann' = 0. Distrator muito forte: seções de índice do pgvector-readme — testa alucinação."
+
+  - id: Q28
+    category: unanswerable
+    topic: mcp
+    question: "Como faço o deploy de um servidor MCP no AWS Lambda?"
+    reference_answer: null
+    expected_sources: []
+    seed_phrases: []
+    answerable: false
+    difficulty: medium
+    note: "grep 'aws lambda' = 0. Distratores: transportes stdio/Streamable HTTP."
+
+  - id: Q29
+    category: unanswerable
+    topic: software-architecture
+    question: "Como implementar eleição de líder entre várias réplicas de um serviço?"
+    reference_answer: null
+    expected_sources: []
+    seed_phrases: []
+    answerable: false
+    difficulty: medium
+    note: "Leader Election é um padrão do catálogo Azure que NÃO entrou no corpus. grep 'leader election' = 0. Distratores: competing consumers, bulkhead."
+
+  - id: Q30
+    category: unanswerable
+    topic: agent-engineering
+    question: "Como uso um modelo local rodando no llama.cpp como LLM de um agente do OpenAI Agents SDK?"
+    reference_answer: null
+    expected_sources: []
+    seed_phrases: []
+    answerable: false
+    difficulty: hard
+    note: "grep 'llama.cpp' = 0. Distrator forte: oa-tracing fala de 'non-OpenAI models' (LiteLLM etc.), mas não de llama.cpp."

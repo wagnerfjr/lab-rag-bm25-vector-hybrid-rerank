@@ -1,0 +1,58 @@
+# LISTA BRANCA: tudo é ignorado por padrão; só sobe o que está liberado abaixo.
+# Motivo: esta pasta também guarda notas de trabalho com detalhes do servidor (STATE.md),
+# o .env com chaves, capturas de tela e cópias de documentação de terceiros (data/raw).
+# Arquivo novo NÃO entra no git até ser liberado aqui de propósito.
+/*
+!/.gitignore
+!/.dockerignore
+!/.env.example
+!/Dockerfile
+!/docker-compose.yml
+!/requirements.txt
+!/requirements.lock
+!/README.md
+!/LICENSE
+
+!/config/
+/config/*
+!/config/sources.yaml
+
+!/database/
+!/src/
+!/scripts/
+
+!/data/
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/.gitkeep
+!/data/processed/
+/data/processed/*
+!/data/processed/.gitkeep
+!/data/evaluation/
+/data/evaluation/*
+!/data/evaluation/questions_v1.yaml
+!/data/evaluation/judgments_v1.yaml
+!/data/evaluation/review_judgments_v1.md
+
+!/results/
+/results/*
+!/results/.gitkeep
+!/results/runs_pooling_v1.json
+!/results/retrieval_metrics_v1.json
+!/results/answers_v1.public.jsonl
+!/results/ragas_v1.jsonl
+!/results/ragas_v1.usage.jsonl
+!/results/final_report_v1.md
+!/results/final_report_v1.json
+!/results/bootstrap_ci_v1.md
+!/results/bootstrap_ci_v1.json
+
+# nunca, mesmo dentro de pastas liberadas
+.env
+*.env.local
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.tmp
