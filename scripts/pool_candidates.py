@@ -16,6 +16,8 @@ Saídas:
                                       (reaproveitáveis nas métricas sem rodar o reranker de novo)
 
 Uso: python scripts/pool_candidates.py            (~40 min: o reranker de referência domina)
+     python scripts/pool_candidates.py --v2       (v2: questions_v2.yaml -> pool_v2.json /
+                                                   runs_pooling_v2.json; 273 perguntas, horas)
 """
 import json
 import sys
@@ -28,9 +30,10 @@ from src.config import env
 from src.db import connect
 from src.retrieval.runner import STRATEGIES, run_strategies
 
-QUESTIONS = Path("data/evaluation/questions_v1.yaml")
-POOL_OUT = Path("data/evaluation/pool_v1.json")
-RUNS_OUT = Path("results/runs_pooling_v1.json")
+VERSION = "v2" if "--v2" in sys.argv else "v1"
+QUESTIONS = Path(f"data/evaluation/questions_{VERSION}.yaml")
+POOL_OUT = Path(f"data/evaluation/pool_{VERSION}.json")
+RUNS_OUT = Path(f"results/runs_pooling_{VERSION}.json")
 POOL_DEPTH = int(env("POOL_DEPTH", "10"))
 RUN_KEEP = 20
 
@@ -78,7 +81,7 @@ def main():
     meta = {"created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "embedding_model": env("EMBEDDING_MODEL"), "reranker": env("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3"),
             "reranker_lite": env("RERANKER_LITE_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"),
-            "pool_depth": POOL_DEPTH, **{k: v for k, v in info.items() if k != "hnsw_overlap"}}
+            "pool_depth": POOL_DEPTH, "questions_file": str(QUESTIONS), **{k: v for k, v in info.items() if k != "hnsw_overlap"}}
     POOL_OUT.write_text(json.dumps({"_meta": meta, **pool}, ensure_ascii=False, indent=1), encoding="utf-8")
     RUNS_OUT.parent.mkdir(exist_ok=True)
     RUNS_OUT.write_text(json.dumps({

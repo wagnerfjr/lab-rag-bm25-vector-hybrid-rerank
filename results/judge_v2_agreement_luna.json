@@ -1,0 +1,24 @@
+{
+ "pairs": 472,
+ "pairs_only_in_v2_pool": 1,
+ "exact": 0.7838983050847458,
+ "binary": 0.8601694915254238,
+ "weighted_kappa": 0.7933821218515692,
+ "confusion_human_rows_llm_cols": [
+  [
+   266,
+   58,
+   4
+  ],
+  [
+   3,
+   44,
+   35
+  ],
+  [
+   1,
+   1,
+   60
+  ]
+ ]
+}

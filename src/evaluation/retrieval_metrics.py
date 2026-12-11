@@ -19,8 +19,10 @@ def _relevant(qrels: dict[int, int], min_grade: int) -> set[int]:
     return {c for c, g in qrels.items() if g >= min_grade}
 
 
-def recall_at_k(ranking: list[int], qrels: dict[int, int], k: int, min_grade: int = 1) -> float:
+def recall_at_k(ranking: list[int], qrels: dict[int, int], k: int, min_grade: int = 1) -> float | None:
     rel = _relevant(qrels, min_grade)
+    if not rel:  # v2: pergunta com chunks nota 1 mas nenhum nota 2 -> recall2 indefinido (fica fora da média)
+        return None
     return len(rel & set(ranking[:k])) / len(rel)
 
 

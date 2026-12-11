@@ -28,6 +28,8 @@
 /site/*
 !/site/index.html
 !/site/article.template.html
+!/site/v2.html
+!/site/article_v2.template.html
 
 !/data/
 /data/*
@@ -42,6 +44,9 @@
 !/data/evaluation/questions_v1.yaml
 !/data/evaluation/judgments_v1.yaml
 !/data/evaluation/review_judgments_v1.md
+# v2 (NÃO: pool_v2.json, passages_v2/, questions_v2_draft/, review_sample_v2.md — têm texto do corpus)
+!/data/evaluation/questions_v2.yaml
+!/data/evaluation/judgments_v2.yaml
 
 !/results/
 /results/*
@@ -55,6 +60,16 @@
 !/results/final_report_v1.json
 !/results/bootstrap_ci_v1.md
 !/results/bootstrap_ci_v1.json
+!/results/runs_pooling_v2.json
+!/results/retrieval_metrics_v2.json
+!/results/bootstrap_v2.md
+!/results/bootstrap_v2.json
+!/results/judge_v2.jsonl
+!/results/judge_v2.pilot_luna.jsonl
+!/results/judge_v2.pilot_sol.jsonl
+!/results/judge_v2.usage.jsonl
+!/results/judge_v2_agreement_luna.json
+!/results/judge_v2_agreement_sol.json
 
 # nunca, mesmo dentro de pastas liberadas
 .env

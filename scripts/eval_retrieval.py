@@ -18,13 +18,15 @@ from src.evaluation.retrieval_metrics import evaluate
 
 RUNS = Path(sys.argv[1] if len(sys.argv) > 1 else "results/runs_pooling_v1.json")
 QRELS = Path(sys.argv[2] if len(sys.argv) > 2 else "data/evaluation/judgments_v1.yaml")
-OUT = Path("results/retrieval_metrics_v1.json")
+# v2: python scripts/eval_retrieval.py results/runs_pooling_v2.json data/evaluation/judgments_v2.yaml
+OUT = Path("results/retrieval_metrics_v2.json" if "v2" in QRELS.name else "results/retrieval_metrics_v1.json")
 STRATEGIES = ["bm25", "vector", "hybrid", "hybrid_rerank", "hybrid_rerank_lite"]
 SHOW = ["recall@5", "recall@10", "recall2@5", "precision@5", "mrr", "ndcg@5", "ndcg@10"]
 
 
 def mean(rows: list[dict], key: str) -> float:
-    return statistics.mean(r[key] for r in rows) if rows else float("nan")
+    vals = [r[key] for r in rows if r[key] is not None]  # None = métrica indefinida para a pergunta
+    return statistics.mean(vals) if vals else float("nan")
 
 
 def table(title: str, per_q: dict[str, dict[str, dict]], qids: list[str]):

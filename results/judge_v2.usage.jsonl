@@ -1,0 +1,3 @@
+{"at": "2026-12-11T21:05:59", "out": "results/judge_v2.pilot_luna.jsonl", "agreement": true, "models": {"gpt-6-luna": {"calls": 25, "input_tokens": 84384, "cached_tokens": 0, "output_tokens": 24077, "cost_usd": 0.0204769}}, "total_cost_usd": 0.0204769}
+{"at": "2026-12-11T21:07:45", "out": "results/judge_v2.pilot_sol.jsonl", "agreement": true, "models": {"gpt-6.2-sol": {"calls": 25, "input_tokens": 84984, "cached_tokens": 0, "output_tokens": 19425, "cost_usd": 0.364218}}, "total_cost_usd": 0.364218}
+{"at": "2026-12-11T21:14:34", "out": "results/judge_v2.jsonl", "agreement": false, "models": {"gpt-6-luna": {"calls": 223, "input_tokens": 828632, "cached_tokens": 0, "output_tokens": 238890, "cost_usd": 0.2023082}}, "total_cost_usd": 0.2023082}
