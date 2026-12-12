@@ -11,9 +11,16 @@ Medidas, separadas por origem (v1 = escritas pelo autor; v2 = sintéticas) e por
     "copia" palavras do texto que a responde — o que o BM25 precisa para funcionar.
   - vetor − híbrido condicionado a o BM25 ter achado algo relevante (nDCG@10 do BM25 > 0) ou não
 
-Exploratório: o único teste aqui é uma permutação das ORIGENS dentro de cada categoria (estratificada), para
-ver se a diferença vetor − híbrido entre perguntas v1 e v2 vai além do acaso com a mesma mistura de
-categorias. Não faz parte da família confirmatória (que está no bootstrap_v2.py).
+Inferência (exploratória, fora da família confirmatória do bootstrap_v2.py):
+  - CONTRASTE DE INTERESSE: um único teste, todas as categorias juntas. Permutação das ORIGENS dentro de cada
+    categoria (estratificada): a diferença vetor − híbrido entre perguntas v1 e v2 vai além do acaso, com a
+    mesma mistura de categorias? Hipótese do teste: sob H0, o rótulo de origem é permutável dentro da categoria,
+    com as perguntas tratadas como independentes.
+  - Os mesmos testes por categoria são só DESCRITIVOS (sem interpretação inferencial). Por transparência,
+    o JSON também traz o Holm dos 4 testes juntos.
+  - Sensibilidade à dependência por documento: IC 95% da mesma diferença por bootstrap de GRUPOS de perguntas
+    (componentes conexos por documento esperado, como no bootstrap_v2.py). Não há teste de permutação
+    agrupado: os grupos misturam perguntas v1 e v2, então permutar a origem grupo a grupo não é válido.
 Precisa do pool_v2.json (texto dos chunks; não é público) e do tokenizador do BM25 → roda no container:
   docker compose run --rm -T app python scripts/analyze_origin_v2.py   → results/origin_analysis_v2.{json,md}
 """
@@ -24,6 +31,7 @@ from pathlib import Path
 
 import yaml
 
+from src.evaluation.paired_stats import components, holm, percentile
 from src.retrieval.bm25 import tokenize
 
 R = Path("results")
@@ -98,7 +106,29 @@ def main():
                 rng.shuffle(labels)
                 new.update(zip(qq, labels))
             hits += abs(gap(new)) >= abs(obs) - 1e-12
-        perms[scope] = {"gap_v2_minus_v1": obs, "p": (1 + hits) / (B + 1), "B": B, "n": len(ids)}
+        perms[scope] = {"gap_v2_minus_v1": obs, "p": (1 + hits) / (B + 1), "B": B, "n": len(ids),
+                        "role": "contraste exploratório de interesse" if scope == "all_categories" else "descritivo"}
+    for k, ph in zip(perms, holm([v["p"] for v in perms.values()])):
+        perms[k]["p_holm_4_tests"] = ph
+
+    # sensibilidade: IC por bootstrap de grupos de perguntas que compartilham documento
+    ids = list(rows)
+    grp = dict(zip(ids, components([qs[q]["expected_sources"] for q in ids])))
+    blocks = {}
+    for q in ids:
+        blocks.setdefault(grp[q], []).append(q)
+    blocks = list(blocks.values())
+    stats = []
+    while len(stats) < 10_000:
+        sample = [q for _ in blocks for q in blocks[rng.randrange(len(blocks))]]
+        a = [vh[q] for q in sample if rows[q]["origin"] == "v2"]
+        b = [vh[q] for q in sample if rows[q]["origin"] == "v1"]
+        if a and b:
+            stats.append(statistics.mean(a) - statistics.mean(b))
+    mixed = sum(len({rows[q]["origin"] for q in bl}) > 1 for bl in blocks)
+    perms["all_categories"]["clustered_ci95"] = [percentile(stats, 0.025), percentile(stats, 0.975)]
+    perms["all_categories"]["clusters"] = {"groups": len(blocks), "mixed_origin_groups": mixed,
+                                            "groups_with_v1": sum(any(rows[q]["origin"] == "v1" for q in bl) for bl in blocks)}
     out["origin_permutation"] = perms
     out["per_question"] = rows
     (R / "origin_analysis_v2.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -115,9 +145,13 @@ def main():
                   f"{f(n['hybrid_rerank_lite'])} | {s['vector_minus_hybrid']:+.3f} | {s['bm25_ndcg_zero']} | {s['bm25_empty']} | "
                   f"{f(s['lexical_overlap_mean'], 2)} | {f(s['vector_minus_hybrid_when_bm25_finds'])} (n={s['n_bm25_finds']}) | "
                   f"{f(s['vector_minus_hybrid_when_bm25_zero'])} (n={s['n_bm25_zero']}) |")
-    md += ["", "Permutação das origens dentro de cada categoria (exploratória): diferença em (vetor − híbrido) entre v2 e v1", "",
-           "| escopo | n | v2 − v1 | p |", "|---|---|---|---|"]
-    md += [f"| {k} | {v['n']} | {v['gap_v2_minus_v1']:+.3f} | {v['p']:.4f} |" for k, v in perms.items()]
+    md += ["", "Permutação das origens dentro de cada categoria: diferença em (vetor − híbrido) entre v2 e v1.",
+           "Só a linha `all_categories` é o contraste exploratório de interesse; as outras são descritivas.", "",
+           "| escopo | papel | n | v2 − v1 | p | Holm (4 testes) |", "|---|---|---|---|---|---|"]
+    md += [f"| {k} | {v['role']} | {v['n']} | {v['gap_v2_minus_v1']:+.3f} | {v['p']:.4f} | {v['p_holm_4_tests']:.4f} |" for k, v in perms.items()]
+    ci, cl = perms["all_categories"]["clustered_ci95"], perms["all_categories"]["clusters"]
+    md += ["", f"Sensibilidade por documento (bootstrap de {cl['groups']} grupos; {cl['groups_with_v1']} contêm perguntas v1, "
+           f"{cl['mixed_origin_groups']} misturam origens): IC 95% da diferença v2 − v1 = {ci[0]:+.3f} a {ci[1]:+.3f}."]
     (R / "origin_analysis_v2.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

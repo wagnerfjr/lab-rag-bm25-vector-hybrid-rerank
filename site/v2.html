@@ -106,7 +106,7 @@
   <header class="hero">
     <div class="kicker">LAB01 v2 · Recuperação para RAG</div>
     <h1>Ampliei o benchmark para 273 perguntas. O reranker pesado venceu o leve, e as perguntas sintéticas mudaram a disputa entre vetor e híbrido</h1>
-    <p class="dek">248 perguntas com resposta e 25 sem resposta. Das 248, 25 são as do primeiro artigo e 223 foram geradas a partir de trechos do próprio corpus. Uma das duas dúvidas do v1 foi resolvida; a outra mudou de lado, e a explicação está na origem das perguntas.</p>
+    <p class="dek">248 perguntas com resposta e 25 sem resposta. Das 248, 25 são as do primeiro artigo e 223 foram geradas a partir de trechos do próprio corpus. Uma das duas dúvidas do v1 foi resolvida; a outra mudou de lado, e a mudança acompanha a origem das perguntas.</p>
     <div class="meta">
       <span>11 dez 2026</span>
       <span>~10 min de leitura</span>
@@ -128,7 +128,7 @@
     <ul>
       <li><strong>O reranker pesado (<code>bge-reranker-v2-m3</code>) teve nDCG@10 maior que o leve</strong>: +0,056, IC 95% de +0,040 a +0,072, significativo na análise primária. O resultado se mantém quando as perguntas são agrupadas por documento.</li>
       <li><strong>Na etapa de reranking, ele é cerca de 11 vezes mais lento</strong>: mediana de 24 s contra 2,2 s por pergunta, em CPU, numa medição única.</li>
-      <li><strong>No conjunto ampliado, o vetor superou o híbrido com RRF</strong> (+0,075). Mas nas 25 perguntas do v1, escritas por mim, o híbrido continua ligeiramente à frente (-0,026, inconclusivo). As perguntas geradas por LLM copiam menos termos do texto e prejudicam o BM25 e, através do RRF, o híbrido.</li>
+      <li><strong>No conjunto ampliado, o vetor superou o híbrido com RRF</strong> (+0,075). Mas nas 25 perguntas do v1, escritas por mim, o híbrido continua ligeiramente à frente (-0,026, inconclusivo). Neste conjunto, o BM25 vai pior nas perguntas geradas por LLM, com diferenças que variam por categoria, e o RRF leva isso para o híbrido.</li>
       <li><strong>O reranker leve empatou com o vetor puro</strong> (+0,013, não significativo).</li>
       <li><strong>Para julgar 5 mil pares, usei um LLM como juiz.</strong> O modelo barato concordou mais com as minhas notas do que o caro (kappa 0,79 contra 0,71), e os dois tendem a dar notas mais altas.</li>
     </ul>
@@ -163,6 +163,7 @@
   <p>O primeiro rascunho deste artigo usava a fração de reamostragens bootstrap de um lado do zero como p-valor. Isso não é um p-valor, porque a distribuição bootstrap fica centrada na diferença observada, não na hipótese nula. Troquei por um <strong>teste de permutação pareado por inversão de sinal</strong>:</p>
   <ul>
     <li><strong>Hipótese nula:</strong> as duas estratégias são intercambiáveis em cada pergunta. Sob ela, trocar o sinal da diferença de qualquer pergunta gera um resultado igualmente provável.</li>
+    <li><strong>Hipóteses do teste:</strong> ele é exato só sob essa intercambialidade, o que implica diferenças simétricas em torno de zero e perguntas independentes. Não é um teste de igualdade de médias válido para qualquer distribuição. A independência é examinada na seção 4.</li>
     <li><strong>Execução:</strong> 20.000 inversões aleatórias. O menor p possível é 1/(20.000+1), por isso aparece como "≤" e nunca como zero.</li>
     <li><strong>Intervalos de confiança:</strong> bootstrap percentil pareado.</li>
     <li><strong>Testes:</strong> o código tem testes automáticos, inclusive com dados simulados sob a hipótese nula (a taxa de falso positivo fica perto de 5%).</li>
@@ -185,7 +186,7 @@
   <div class="table-wrap"><table><thead><tr><th>recorte (exploratório)</th><th>n</th><th>rerank − leve</th><th>IC 95%</th><th>p bruto</th></tr></thead><tbody><tr><td><strong>diretas</strong></td><td>99</td><td>+0,041</td><td>+0,022 a +0,062</td><td>≤ 0,0005</td></tr><tr><td><strong>termos exatos</strong></td><td>99</td><td>+0,069</td><td>+0,044 a +0,097</td><td>≤ 0,0005</td></tr><tr><td><strong>relacionais</strong></td><td>50</td><td>+0,059</td><td>+0,018 a +0,100</td><td>0,007</td></tr><tr><td><strong>só as 25 do v1</strong></td><td>25</td><td>+0,041</td><td>-0,020 a +0,109</td><td>0,230</td></tr><tr><td><strong>só as 223 sintéticas</strong></td><td>223</td><td>+0,058</td><td>+0,041 a +0,073</td><td>≤ 0,0005</td></tr></tbody></table></div>
   <p>Nas 25 perguntas do v1 a estimativa é parecida (+0,041), mas o intervalo (-0,020 a +0,109) ainda inclui o zero. Os dados são compatíveis com um efeito pequeno que 25 perguntas não conseguiam separar do ruído, mas a maior parte da evidência vem das perguntas sintéticas. Confirmar com perguntas reais continua necessário.</p>
   <h3>E o custo em tempo</h3>
-  <p>Os tempos do v2 são a <strong>mediana da etapa de reranking</strong>: só a chamada do modelo sobre os 20 candidatos do híbrido, medida uma vez por pergunta durante o pooling, numa VPS compartilhada de 2 vCPU, sem GPU. Deu <strong>24 s para o pesado e 2,2 s para o leve</strong>. As etapas anteriores (BM25, embedding da pergunta, busca vetorial e fusão) somam cerca de 0,4 s de mediana. Esses números não são o tempo ponta a ponta do v1, que incluía a geração da resposta, e não devem ser comparados diretamente com ele.</p>
+  <p>Os tempos do v2 são a <strong>mediana da etapa de reranking</strong>: só a chamada do modelo sobre os 20 candidatos do híbrido, medida uma vez por pergunta durante o pooling, numa VPS compartilhada de 2 vCPU, sem GPU. Deu <strong>24 s para o pesado e 2,2 s para o leve</strong>. As etapas anteriores (BM25, embedding da pergunta, busca vetorial e fusão), somadas pergunta a pergunta, têm mediana de cerca de 0,4 s. Esses números não são o tempo ponta a ponta do v1, que incluía a geração da resposta, e não devem ser comparados diretamente com ele.</p>
   <p class="callout">Pergunta prática: +0,056 de nDCG@10 vale uma etapa de reranking cerca de 11 vezes mais lenta? Para um assistente interativo em CPU, provavelmente não. Com GPU, em lote, ou com um reranker via API, a conta é outra. A medição é única e serve para ordem de grandeza.</p>
 
   <h2>🔄 Dúvida 2: híbrido ou vetor? Depende de como as perguntas foram escritas</h2>
@@ -201,11 +202,12 @@
   <p>A coluna "sobreposição lexical" é a fração dos termos da pergunta, segundo o tokenizador do próprio BM25, que aparece nos trechos nota 2 daquela pergunta. Ela mede quanto a pergunta reaproveita palavras do texto que a responde, que é o que o BM25 precisa. O que ela mostra:</p>
   <ul>
     <li><strong>Termos exatos:</strong> as minhas perguntas reaproveitam mais termos (0,56 contra 0,44), e o BM25 vai muito melhor nelas (0,817 contra 0,624). Nas minhas, o híbrido ganha do vetor; nas sintéticas, empatam.</li>
-    <li><strong>Diretas sintéticas:</strong> o BM25 não acha nenhum trecho relevante no top-10 em 29% das perguntas (nDCG@10 médio de 0,303).</li>
-    <li><strong>O mecanismo:</strong> nas perguntas sintéticas em que o BM25 não acha nada relevante, o vetor supera o híbrido por +0,404 em média. Quando o BM25 acha algo, a diferença cai para +0,019. O RRF dá o mesmo peso às duas listas e não sabe quando uma delas é só ruído.</li>
+    <li><strong>Diretas:</strong> a sobreposição lexical é praticamente igual nas duas origens (0,20 contra 0,19), mas o BM25 vai um pouco pior nas sintéticas (0,372 contra 0,303) e não acha nenhum trecho relevante no top-10 em 29% delas. Aqui a sobreposição não explica a diferença.</li>
+    <li><strong>Relacionais:</strong> a sobreposição é até maior nas sintéticas (0,32 contra 0,28), e o BM25 fica praticamente igual (0,453 contra 0,459). O vetor ganha do híbrido nas duas origens.</li>
+    <li><strong>Um mecanismo compatível:</strong> nas perguntas sintéticas em que o BM25 não acha nada relevante, o vetor supera o híbrido por +0,404 em média. Quando o BM25 acha algo, a diferença cai para +0,019. O RRF dá o mesmo peso às duas listas e não sabe quando uma delas é só ruído.</li>
   </ul>
-  <p>Um teste exploratório que embaralha a origem das perguntas dentro de cada categoria dá, para a diferença entre origens em (vetor − híbrido), +0,112 com p = 0,029. É um indício de que o efeito vem da origem, não só do acaso. Mas são apenas 25 perguntas do lado do v1.</p>
-  <p class="callout">Leitura honesta: o processo de geração tende a parafrasear o trecho em inglês em vez de copiar seus termos, e isso prejudica sistematicamente o BM25 e, por tabela, o híbrido. O aumento da amostra sozinho não explica a inversão. Para saber o que vale no seu sistema, valide com perguntas reais de usuários, que costumam copiar o nome do erro, da função ou do parâmetro.</p>
+  <p>Para testar a origem, defini um único contraste exploratório: embaralhar a origem das perguntas dentro de cada categoria e ver se a diferença entre origens em (vetor − híbrido) vai além do acaso. Deu +0,112, com p = 0,029. Os mesmos testes por categoria aparecem nos arquivos só como descrição; se os quatro fossem tratados como uma família, o Holm do contraste geral subiria para 0,116. O teste também trata as perguntas como independentes. Reamostrando grupos de perguntas que compartilham documento, o intervalo de 95% da diferença fica entre +0,046 e +0,171, mas só 19 grupos contêm perguntas do v1. Leio isso como indício exploratório, com apenas 25 perguntas do lado do v1, não como confirmação de que a origem causou a diferença.</p>
+  <p class="callout">Leitura honesta: neste conjunto, as perguntas sintéticas têm desempenho pior do BM25, com diferenças que variam por categoria (fortes nos termos exatos, pequenas nas diretas, nulas nas relacionais), e o RRF leva isso para o híbrido. Os dados são compatíveis com um efeito da forma como as perguntas foram construídas, mas não isolam essa causa. O aumento da amostra sozinho não explica a inversão. Para saber o que vale no seu sistema, valide com perguntas reais de usuários, que costumam copiar o nome do erro, da função ou do parâmetro.</p>
 
   <h2>🚀 O que muda na recomendação</h2>
   <p class="lead">Para perguntas em português sobre documentação em inglês, a busca vetorial multilíngue continua sendo a base mais segura. O reranker pesado traz ganho, se a latência permitir.</p>
@@ -218,7 +220,7 @@
 
   <h3>Limitações</h3>
   <ul>
-    <li><strong>Perguntas sintéticas:</strong> 223 das 248 perguntas com resposta foram geradas por LLM a partir de trechos do corpus. Não representam tráfego real e, como a análise por origem indica, desfavorecem o BM25.</li>
+    <li><strong>Perguntas sintéticas:</strong> 223 das 248 perguntas com resposta foram geradas por LLM a partir de trechos do corpus. Não representam tráfego real, e nelas o BM25 vai pior que nas perguntas do autor, de forma desigual entre categorias.</li>
     <li><strong>Gabarito das novas por juiz LLM:</strong> kappa 0,79 contra as minhas notas, com tendência a notas altas. A revisão humana da amostra de 300 pares está pendente.</li>
     <li><strong>Um corpus e um modelo de embedding (BGE-M3).</strong> O efeito do RRF depende de quão bem o BM25 funciona no seu cenário.</li>
     <li><strong>Dependência entre perguntas:</strong> a análise agrupada por documento cobre parte dela; a correlação entre perguntas do mesmo tema não foi modelada.</li>

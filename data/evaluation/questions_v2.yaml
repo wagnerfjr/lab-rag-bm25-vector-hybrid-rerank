@@ -7,7 +7,9 @@
 #               nos maiores docs + 45 pares do mesmo tema (perguntas relational).
 #
 # Motivo do v2: com 25 respondíveis, a diferença entre os dois rerankers (Δ nDCG@10 ≈ 0,04,
-# desvio por pergunta ≈ 0,16) não tinha poder estatístico; são precisas ~125–170.
+# desvio por pergunta ≈ 0,16) não se separava do ruído. Estimativa HEURÍSTICA de planejamento (fórmula
+# normal n ≈ ((1,96+0,84)·sd/Δ)², tratando os valores do v1 como verdadeiros): ~125–170 perguntas.
+# Não é uma análise formal de poder; o v2 usou 248.
 #
 # Campos: os mesmos do questions_v1.yaml, mais
 #   origin   v1 | v2

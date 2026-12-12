@@ -12,6 +12,9 @@ Teste de hipótese — permutação pareada por inversão de sinal (sign-flip):
   Por que não o bootstrap usado antes: a fração de reamostragens bootstrap de um lado do zero NÃO é um p-valor
   (a distribuição bootstrap está centrada na diferença observada, não em H0).
   Diferenças nulas (empates) não mudam com a inversão; entram no denominador da média, como devem.
+  Alcance: o teste é exato SÓ sob essa intercambialidade dos sinais (diferenças simétricas em torno de 0 e
+  unidades independentes). Não é um teste de igualdade de médias válido para qualquer distribuição: com
+  diferenças assimétricas de média zero, o nível pode não ser o nominal.
 
 Intervalo de confiança — bootstrap percentil pareado: reamostra perguntas com reposição e recalcula média(d).
 

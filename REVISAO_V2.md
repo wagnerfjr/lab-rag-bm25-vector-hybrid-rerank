@@ -132,3 +132,37 @@ Fonte: `results/origin_analysis_v2.md`. A análise é descritiva, com um único 
 - A latência é uma medição única, só da etapa de reranking.
 - O v2 não refez geração nem Ragas.
 - A análise por origem tem apenas 25 perguntas do lado do v1.
+
+---
+
+# Segunda rodada: ajustes pedidos depois da revisão do commit d1a48c0
+
+1. **Os quatro testes de origem.** O recorte geral (todas as categorias) passa a ser declarado como o **único contraste exploratório de interesse**. Os três recortes por categoria ficam marcados como descritivos, no JSON (`role`) e no `origin_analysis_v2.md`.
+   - Por transparência, o JSON também traz o Holm dos 4 testes tratados como família.
+   - Resultados:
+
+     | recorte | papel | p | Holm (4 testes) |
+     |---|---|---|---|
+     | geral | contraste de interesse | 0,029 | 0,116 |
+     | diretas | descritivo | 0,079 | 0,22 |
+     | termos exatos | descritivo | 0,074 | 0,22 |
+     | relacionais | descritivo | 0,84 | 0,84 |
+
+   - O artigo cita os dois valores do recorte geral, 0,029 e 0,116.
+2. **Dependência por documento no teste de origem.**
+   - O que foi feito: um IC 95% da diferença v2 − v1 em (vetor − híbrido) por bootstrap de grupos, usando os mesmos componentes conexos do `bootstrap_v2.py`. Resultado: de +0,046 a +0,171.
+   - Por que não há teste de permutação agrupado: os grupos que contêm perguntas v1 (19 de 81) misturam as duas origens, então permutar a origem grupo a grupo não é válido.
+   - Como o artigo apresenta: como indício exploratório, citando os 19 grupos com perguntas v1, e não como confirmação de causa.
+3. **BM25 menos categórico.** O artigo agora descreve o padrão categoria por categoria:
+   - termos exatos: sobreposição 0,56 → 0,44, BM25 0,817 → 0,624;
+   - diretas: sobreposição praticamente igual (0,20 / 0,19), BM25 0,372 → 0,303. A sobreposição não explica essa diferença;
+   - relacionais: sobreposição maior nas sintéticas (0,32 / 0,28), BM25 praticamente igual (0,459 / 0,453).
+
+   A conclusão passa a ser: "neste conjunto, as perguntas sintéticas têm desempenho pior do BM25, com diferenças que variam por categoria; os dados são compatíveis com um efeito da construção das perguntas, mas não isolam essa causa". A palavra "sistematicamente" saiu do texto.
+4. **Hipóteses do teste de inversão de sinal**, explícitas no artigo e no docstring de `paired_stats.py`: o teste é exato só sob intercambialidade dos sinais, ou seja, diferenças simétricas em torno de 0 e unidades independentes. Não é um teste universal de igualdade de médias.
+5. **Documentação.**
+   - O cabeçalho de `questions_v2.yaml`, gerado por `build_questions_v2.py`, agora marca o "~125–170" como estimativa heurística de planejamento, não como análise formal de poder. As perguntas são idênticas; só o comentário mudou.
+   - As etapas antes do reranking agora usam a **mediana da soma por pergunta**: 403,7 ms, contra 401,2 ms da soma das medianas. O artigo continua dizendo "cerca de 0,4 s" e passa a explicar que a soma é feita pergunta a pergunta.
+6. **CI.** O novo workflow `.github/workflows/tests.yml` roda `python -m unittest discover -s tests -t .` a cada push que mexa em `src/evaluation/`, em `tests/` ou no próprio workflow. Ele não publica nada; o Pages continua restrito a pushes na `main`.
+
+Nada mudou na análise primária: o `bootstrap_v2.py` reexecutado gerou um `bootstrap_v2.json` idêntico.

@@ -11,11 +11,14 @@
 | v2 × lexical_exact | 89 | 0.624 | 0.701 | 0.699 | 0.804 | 0.735 | +0.002 | 9 | 0 | 0.44 | -0.050 (n=80) | 0.468 (n=9) |
 | v2 × relational | 45 | 0.453 | 0.631 | 0.537 | 0.702 | 0.643 | +0.093 | 4 | 0 | 0.32 | 0.050 (n=41) | 0.536 (n=4) |
 
-Permutação das origens dentro de cada categoria (exploratória): diferença em (vetor − híbrido) entre v2 e v1
+Permutação das origens dentro de cada categoria: diferença em (vetor − híbrido) entre v2 e v1.
+Só a linha `all_categories` é o contraste exploratório de interesse; as outras são descritivas.
 
-| escopo | n | v2 − v1 | p |
-|---|---|---|---|
-| all_categories | 248 | +0.112 | 0.0289 |
-| direct | 99 | +0.147 | 0.0794 |
-| lexical_exact | 99 | +0.146 | 0.0738 |
-| relational | 50 | -0.023 | 0.8403 |
+| escopo | papel | n | v2 − v1 | p | Holm (4 testes) |
+|---|---|---|---|---|---|
+| all_categories | contraste exploratório de interesse | 248 | +0.112 | 0.0289 | 0.1158 |
+| direct | descritivo | 99 | +0.147 | 0.0794 | 0.2215 |
+| lexical_exact | descritivo | 99 | +0.146 | 0.0738 | 0.2215 |
+| relational | descritivo | 50 | -0.023 | 0.8403 | 0.8403 |
+
+Sensibilidade por documento (bootstrap de 81 grupos; 19 contêm perguntas v1, 19 misturam origens): IC 95% da diferença v2 − v1 = +0.046 a +0.171.

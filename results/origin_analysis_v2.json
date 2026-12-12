@@ -160,25 +160,42 @@
    "gap_v2_minus_v1": 0.11225240181602963,
    "p": 0.028948552572371382,
    "B": 20000,
-   "n": 248
+   "n": 248,
+   "role": "contraste exploratório de interesse",
+   "p_holm_4_tests": 0.11579421028948553,
+   "clustered_ci95": [
+    0.04591879306438303,
+    0.17097633204160184
+   ],
+   "clusters": {
+    "groups": 81,
+    "mixed_origin_groups": 19,
+    "groups_with_v1": 19
+   }
   },
   "direct": {
    "gap_v2_minus_v1": 0.14664322073904432,
    "p": 0.07939603019849008,
    "B": 20000,
-   "n": 99
+   "n": 99,
+   "role": "descritivo",
+   "p_holm_4_tests": 0.22153892305384731
   },
   "lexical_exact": {
    "gap_v2_minus_v1": 0.14559342671453254,
    "p": 0.07384630768461577,
    "B": 20000,
-   "n": 99
+   "n": 99,
+   "role": "descritivo",
+   "p_holm_4_tests": 0.22153892305384731
   },
   "relational": {
    "gap_v2_minus_v1": -0.023285913684067794,
    "p": 0.8403079846007699,
    "B": 20000,
-   "n": 50
+   "n": 50,
+   "role": "descritivo",
+   "p_holm_4_tests": 0.8403079846007699
   }
  },
  "per_question": {
