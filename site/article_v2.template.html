@@ -1,6 +1,6 @@
-<title>LAB01 v2: com {{N2}} perguntas, o reranker pesado vence</title>
+<title>LAB01 v2: 273 perguntas, rerankers e a armadilha das perguntas sintéticas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Atualização do benchmark de recuperação para RAG: de 25 para {{N2}} perguntas com resposta. O reranker pesado passa a vencer o leve com segurança, e o híbrido com RRF fica abaixo da busca vetorial pura.">
+<meta name="description" content="Atualização do benchmark de recuperação para RAG: {{NQ}} perguntas ({{N2}} com resposta), a maioria sintética. O reranker pesado supera o leve; o vetor supera o híbrido com RRF neste conjunto, e a análise por origem mostra por quê.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
 {{STYLE}}
@@ -8,98 +8,135 @@
 <main class="page">
   <header class="hero">
     <div class="kicker">LAB01 v2 · Recuperação para RAG</div>
-    <h1>Refiz o benchmark com {{N2}} perguntas. O reranker pesado venceu, e o híbrido perdeu para o vetor</h1>
-    <p class="dek">O primeiro teste tinha 25 perguntas e deixou duas dúvidas sem resposta. Dez vezes mais perguntas resolveram uma delas e inverteram a outra.</p>
+    <h1>Ampliei o benchmark para {{NQ}} perguntas. O reranker pesado venceu o leve, e as perguntas sintéticas mudaram a disputa entre vetor e híbrido</h1>
+    <p class="dek">{{N2}} perguntas com resposta e {{NUNANS}} sem resposta. Das {{N2}}, 25 são as do primeiro artigo e {{N_NEW_ANS}} foram geradas a partir de trechos do próprio corpus. Uma das duas dúvidas do v1 foi resolvida; a outra mudou de lado, e a explicação está na origem das perguntas.</p>
     <div class="meta">
       <span>11 dez 2026</span>
-      <span>~8 min de leitura</span>
+      <span>~10 min de leitura</span>
       <a href="./">artigo original (v1) ↗</a>
       <a href="https://github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank">código e dados no GitHub ↗</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>{{RL_D}}</b><span>nDCG@10 do reranker pesado sobre o leve, agora significativo</span></div>
-      <div class="stat"><b>{{VH_D}}</b><span>do vetor puro sobre o híbrido com RRF</span></div>
-      <div class="stat"><b>{{K_LUNA}}</b><span>kappa entre o juiz LLM barato e as minhas notas</span></div>
-      <div class="stat"><b>US$ {{USD_TOTAL}}</b><span>gastos com o juiz para julgar {{PAIRS_LLM}} pares</span></div>
+      <div class="stat"><b>{{RL_D}}</b><span>nDCG@10 do reranker pesado sobre o leve (Holm {{RL_PH}})</span></div>
+      <div class="stat"><b>{{VH_D}}</b><span>do vetor sobre o híbrido, no conjunto majoritariamente sintético</span></div>
+      <div class="stat"><b>{{K_LUNA}}</b><span>kappa entre o juiz LLM e as notas do autor, no piloto</span></div>
+      <div class="stat"><b>US$ {{USD_FULL}}</b><span>para o LLM julgar {{PAIRS_LLM}} pares (US$ {{USD_TOTAL}} com os pilotos)</span></div>
     </div>
   </header>
 
-  <p class="lead" style="margin-top:2rem">No <a href="./">primeiro artigo</a> eu terminei dizendo que, com 25 perguntas, não dava para afirmar que o reranker pesado era melhor que o leve, nem que o híbrido era melhor que o vetor puro. A conta indicava umas 120 perguntas para a primeira dúvida. Fui para {{N2}}.</p>
+  <p class="lead" style="margin-top:2rem">No <a href="./">primeiro artigo</a> terminei dizendo que, com 25 perguntas, não dava para afirmar que o reranker pesado era melhor que o leve, nem que o híbrido era melhor que o vetor puro. Ampliei o conjunto para {{N2}} perguntas com resposta. Mas a ampliação não mudou só o tamanho: mudou também a origem das perguntas, e isso pesou no resultado.</p>
 
   <section class="tldr">
     <h2>🎯 Em 30 segundos</h2>
     <ul>
-      <li><strong>O reranker pesado (<code>bge-reranker-v2-m3</code>) é melhor que o leve</strong>: {{RL_D}} de nDCG@10, intervalo de {{RL_LO}} a {{RL_HI}}, e ganha em {{RL_W}} perguntas contra {{RL_L}}. Vale em todos os tipos de pergunta.</li>
-      <li><strong>Mas custa {{LAT_X}} vezes mais tempo</strong>: {{LAT_RR}} s contra {{LAT_LITE}} s por pergunta, em CPU.</li>
-      <li><strong>O híbrido com RRF ficou abaixo da busca vetorial pura</strong> ({{VH_D}}). No v1 ele vencia por pouco. A perda vem das perguntas em que o BM25 não acha nada útil.</li>
-      <li><strong>O reranker leve empatou com o vetor puro.</strong> Ele recupera o que o RRF estragou, mas não vai além.</li>
-      <li><strong>Para julgar 5 mil pares, usei um LLM como juiz, e o modelo barato concordou mais comigo do que o caro</strong> (kappa {{K_LUNA}} contra {{K_SOL}}). Os dois são generosos nas notas.</li>
+      <li><strong>O reranker pesado (<code>bge-reranker-v2-m3</code>) teve nDCG@10 maior que o leve</strong>: {{RL_D}}, IC 95% de {{RL_LO}} a {{RL_HI}}, significativo na análise primária. O resultado se mantém quando as perguntas são agrupadas por documento.</li>
+      <li><strong>Na etapa de reranking, ele é cerca de {{LAT_X}} vezes mais lento</strong>: mediana de {{LAT_RR}} s contra {{LAT_LITE}} s por pergunta, em CPU, numa medição única.</li>
+      <li><strong>No conjunto ampliado, o vetor superou o híbrido com RRF</strong> ({{VH_D}}). Mas nas 25 perguntas do v1, escritas por mim, o híbrido continua ligeiramente à frente ({{VH_V1}}, inconclusivo). As perguntas geradas por LLM copiam menos termos do texto e prejudicam o BM25 e, através do RRF, o híbrido.</li>
+      <li><strong>O reranker leve empatou com o vetor puro</strong> ({{LV_D}}, não significativo).</li>
+      <li><strong>Para julgar 5 mil pares, usei um LLM como juiz.</strong> O modelo barato concordou mais com as minhas notas do que o caro (kappa {{K_LUNA}} contra {{K_SOL}}), e os dois tendem a dar notas mais altas.</li>
     </ul>
   </section>
 
   <h2>🔧 O que mudou no método</h2>
-  <p>O laboratório é o mesmo: mesmo corpus congelado (135 páginas, 3.080 trechos), mesmo modelo de embedding (BGE-M3), mesmas cinco estratégias, mesma VPS sem GPU. Reinstalei tudo do zero e conferi que os 3.080 trechos saíram idênticos, comparando o hash de cada um. Mudaram três coisas.</p>
+  <p>O laboratório é o mesmo: mesmo corpus congelado (135 páginas, 3.080 trechos), mesmo modelo de embedding (BGE-M3), mesmas cinco estratégias, mesma VPS sem GPU. Reinstalei tudo do zero e conferi pelo hash que os 3.080 trechos saíram idênticos aos do v1. Mudaram quatro coisas.</p>
 
-  <h3>1. De 30 para {{NQ}} perguntas</h3>
-  <p>As 30 perguntas originais continuam, sem nenhuma alteração. As novas foram escritas assim: sorteei trechos do corpus, estratificados por tema, e para cada trecho escrevi uma pergunta em português cuja resposta está nele, com uma resposta de referência e frases-chave para conferir. Um validador checou que cada frase-chave existe no corpus e que nenhuma pergunta se repete.</p>
+  <h3>1. De 30 para {{NQ}} perguntas: um benchmark em grande parte sintético</h3>
+  <p>As 30 perguntas originais continuam sem alteração (25 com resposta, 5 sem). As {{N_NEW}} novas formam um <strong>benchmark sintético</strong>: não vieram de usuários, foram escritas por um LLM (Claude) a partir de trechos sorteados do corpus. O sorteio (<code>scripts/sample_passages_v2.py</code>, seed fixa) funcionou assim:</p>
   <ul>
-    <li><strong>{{N2}} com resposta</strong>: {{N_DIR}} diretas, {{N_LEX}} de termos exatos e {{N_REL}} relacionais (que pedem duas fontes).</li>
-    <li><strong>{{NUNANS}} sem resposta</strong>. Para cada uma, uma busca no texto bruto confirmou que o termo central não aparece no corpus (LanceDB, Vespa, HyDE, DSPy e afins).</li>
+    <li>Cada documento foi dividido em janelas de 500 a 1.300 caracteres, com pelo menos metade em prosa. Foram excluídas as janelas que contêm frases-semente das perguntas do v1.</li>
+    <li><strong>180 trechos isolados</strong>: um de cada um dos 135 documentos (todos tinham janelas elegíveis), e os 45 restantes, um a mais para cada um dos 45 documentos com mais janelas.</li>
+    <li><strong>45 pares de trechos</strong> para perguntas relacionais: dois documentos diferentes do mesmo tema, em rodízio entre os seis temas.</li>
   </ul>
-  <p class="callout">Diferença importante em relação ao v1: lá eu desenhei e revisei cada pergunta. As novas foram escritas pelo Claude, a partir dos trechos sorteados, e eu revisei uma amostra. Isso tem consequência para o BM25, discutida mais abaixo.</p>
+  <p>Dos trechos isolados saíram perguntas diretas ou de termos exatos; de cada par, uma pergunta relacional. Das 225 unidades sorteadas, 4 foram descartadas por não sustentarem uma pergunta: um exemplo com dados fictícios, código sem marcação, a descrição textual de um diagrama e um exemplo de código. Outras 2 renderam duas perguntas cada. Um dos descartes (a descrição do diagrama) era o único trecho de um documento, que ficou sem pergunta. Resultado: <strong>{{N_NEW_ANS}} perguntas novas com resposta</strong> ({{N_DIR}} diretas, {{N_LEX}} de termos exatos e {{N_REL}} relacionais). Um validador checou que cada frase-chave existe no corpus e que nenhuma pergunta se repete. As {{N_NEW_UNANS}} novas sem resposta tratam de assuntos ausentes do corpus (LanceDB, Vespa, HyDE, DSPy e afins), conferidos por busca no texto bruto.</p>
+  <p class="callout">O conjunto ampliado não representa tráfego real. Ele cobre o corpus de forma ampla, mas o jeito de perguntar é o de um LLM lendo um trecho em inglês. Isso volta a importar na disputa entre vetor e híbrido.</p>
 
   <h3>2. Um LLM como juiz do gabarito</h3>
-  <p>O gabarito continua sendo feito por <strong>pooling</strong>: junto os 10 primeiros trechos de cada estratégia, mais as sementes, e dou nota 0, 1 ou 2 a cada trecho do conjunto. No v1 eram 579 pares, julgados com apoio de LLM e revisados por mim um a um. No v2 são mais de 5 mil. Não dá para fazer à mão.</p>
-  <p>Então um LLM julgou, com a mesma rubrica, uma chamada por pergunta. Antes de gastar com tudo, rodei um piloto nas perguntas do v1, que já tinham a minha nota, e medi a concordância em {{AG_PAIRS}} pares:</p>
+  <p>O gabarito continua sendo feito por <strong>pooling</strong>: junto os 10 primeiros trechos de cada estratégia, mais as sementes, e dou nota 0, 1 ou 2 a cada trecho do conjunto. No v1 eram 579 pares, julgados com apoio de LLM e revisados por mim um a um. No v2 são mais de 5 mil.</p>
+  <p>Um LLM julgou com a mesma rubrica, uma chamada por pergunta. Antes, rodei um piloto nas perguntas do v1, que já tinham a minha nota, e medi a concordância em {{AG_PAIRS}} pares:</p>
   {{TABLE_JUDGE}}
-  <p><strong>O modelo barato concordou mais comigo.</strong> E o padrão de erro é o mesmo nos dois: quase todo desacordo é o LLM dar nota <em>maior</em> que a minha. O <code>gpt-6-luna</code> subiu a nota em {{UP_LUNA}} pares e baixou em {{DOWN_LUNA}}; o <code>gpt-6.2-sol</code> subiu em {{UP_SOL}} e baixou em {{DOWN_SOL}}. O modelo maior, com mais raciocínio, encontrou mais motivos para achar um trecho "parcialmente útil".</p>
-  <p>Fiquei com o luna. No gabarito final, as perguntas do v1 usam a minha nota ({{PAIRS_AUTHOR}} pares) e as novas usam a do LLM ({{PAIRS_LLM}} pares). Um juiz generoso tende a achar mais trechos relevantes para todas as estratégias, o que comprime as diferenças em vez de criá-las.</p>
+  <p>O modelo barato concordou mais comigo. O padrão de desacordo é o mesmo nos dois: quase sempre o LLM dá nota <em>maior</em> que a minha. O <code>gpt-6-luna</code> subiu a nota em {{UP_LUNA}} pares e baixou em {{DOWN_LUNA}}; o <code>gpt-6.2-sol</code> subiu em {{UP_SOL}} e baixou em {{DOWN_SOL}}.</p>
+  <p>Fiquei com o luna. No gabarito final, as perguntas do v1 usam a minha nota ({{PAIRS_AUTHOR}} pares) e as novas usam a do LLM ({{PAIRS_LLM}} pares). Dois cuidados na leitura:</p>
+  <ul>
+    <li><strong>Kappa {{K_LUNA}} mede concordância com as minhas notas, no conjunto piloto</strong>, não acerto contra uma verdade absoluta. As minhas notas também são um julgamento.</li>
+    <li><strong>Um juiz generoso não afeta todas as estratégias por igual.</strong> Se ele dá nota a trechos do mesmo assunto que não respondem a pergunta, favorece a estratégia que mais traz esse tipo de trecho. A direção desse viés aqui não foi medida.</li>
+  </ul>
+  <p>Gerei uma amostra de {{REVIEW_N}} pares julgados pelo LLM para eu revisar. <strong>Essa revisão ainda está pendente</strong>, e nenhuma correção humana entrou no gabarito das perguntas novas.</p>
 
-  <h3>3. Correção para comparações múltiplas</h3>
-  <p>São 10 pares de estratégias. Comparar 10 pares a 95% de confiança dá boa chance de um falso positivo. No v1 isso ficou como ressalva; agora cada p-valor do bootstrap pareado passa pela <strong>correção de Holm</strong>. Só chamo de significativo o que sobrevive a ela.</p>
+  <h3>3. Teste estatístico e família de hipóteses definidos</h3>
+  <p>O primeiro rascunho deste artigo usava a fração de reamostragens bootstrap de um lado do zero como p-valor. Isso não é um p-valor, porque a distribuição bootstrap fica centrada na diferença observada, não na hipótese nula. Troquei por um <strong>teste de permutação pareado por inversão de sinal</strong>:</p>
+  <ul>
+    <li><strong>Hipótese nula:</strong> as duas estratégias são intercambiáveis em cada pergunta. Sob ela, trocar o sinal da diferença de qualquer pergunta gera um resultado igualmente provável.</li>
+    <li><strong>Execução:</strong> {{B_TEST}} inversões aleatórias. O menor p possível é 1/({{B_TEST}}+1), por isso aparece como "≤" e nunca como zero.</li>
+    <li><strong>Intervalos de confiança:</strong> bootstrap percentil pareado.</li>
+    <li><strong>Testes:</strong> o código tem testes automáticos, inclusive com dados simulados sob a hipótese nula (a taxa de falso positivo fica perto de 5%).</li>
+  </ul>
+  <p><strong>Análise primária (confirmatória):</strong> nDCG@10 nas {{N2}} perguntas com resposta, as 10 comparações entre pares, com correção de Holm. Só nela uso a palavra "significativo". Todo o resto (outras métricas, categorias, origem) é <strong>exploratório</strong>: mostro o p bruto, sem declarar significância.</p>
+
+  <h3>4. Perguntas não são totalmente independentes</h3>
+  <p>Várias perguntas saem do mesmo documento (até 5), e as relacionais usam dois. Se perguntas do mesmo documento erram juntas, tratar cada uma como observação independente deixa os intervalos otimistas. Como análise de sensibilidade, refiz a análise primária <strong>reamostrando grupos inteiros</strong>: perguntas que compartilham qualquer documento esperado ficam no mesmo grupo ({{SENS_GROUPS}} grupos, o maior com {{SENS_MAX}} perguntas). Os intervalos alargam pouco, e nenhuma conclusão da análise primária muda. Perguntas do mesmo tema também podem ser correlacionadas, mas seis temas são poucos para reamostrar; essa dependência fica como limitação.</p>
 
   <h2>🔎 Os resultados</h2>
   {{TABLE_RETRIEVAL}}
-  <p>O nDCG@10 do v2 é mais baixo que o do v1 em todas as estratégias. Isso não quer dizer que as estratégias pioraram: as perguntas e o gabarito são outros. O que se compara é a <strong>ordem</strong> e as <strong>diferenças</strong> entre estratégias.</p>
+  <p>O nDCG@10 do v2 é mais baixo que o do v1 em todas as estratégias. Isso não quer dizer que elas pioraram: as perguntas e o gabarito são outros. O que se compara são as diferenças entre estratégias sobre as mesmas perguntas.</p>
   {{CHART_CI}}
+  <p>A análise primária completa:</p>
+  {{TABLE_PRIMARY}}
 
-  <h2>🏆 Dúvida 1: o reranker pesado é melhor que o leve? Sim</h2>
-  <p class="lead">Com {{N2}} perguntas, o reranker pesado ganha do leve por {{RL_D}} de nDCG@10, com intervalo de {{RL_LO}} a {{RL_HI}}. Ganha em {{RL_W}} perguntas, perde em {{RL_L}} e empata em {{RL_T}}.</p>
+  <h2>🏆 Dúvida 1: o reranker pesado é melhor que o leve? Neste benchmark, sim</h2>
+  <p class="lead">Com {{N2}} perguntas, o reranker pesado tem nDCG@10 {{RL_D}} acima do leve (IC 95% de {{RL_LO}} a {{RL_HI}}; Holm {{RL_PH}}). Ele é melhor em {{RL_W}} perguntas, pior em {{RL_L}} e empata em {{RL_T}}.</p>
+  <p>Agrupando por documento, o intervalo fica em {{RL_C_LO}} a {{RL_C_HI}}. Nos recortes exploratórios, a direção é a mesma em todos:</p>
   {{TABLE_RL}}
-  <p>O resultado aparece em cada tipo de pergunta e também quando olho só as perguntas novas. Nas 25 do v1, com a minha nota, a diferença é praticamente a mesma de antes ({{RL_V1_D}}), mas o intervalo ainda cruza o zero ({{RL_V1_LO}} a {{RL_V1_HI}}). <strong>O efeito sempre esteve lá; faltava amostra para enxergá-lo.</strong> É exatamente o que a conta de tamanho de amostra do primeiro artigo previa.</p>
-  <p>A diferença é real, mas o preço também é: <strong>{{LAT_RR}} segundos por pergunta contra {{LAT_LITE}}</strong>, numa VPS de 2 vCPU sem GPU. O reranker pesado roda o modelo uma vez para cada par pergunta–trecho, e ele é grande.</p>
-  <p class="callout">Pergunta prática: {{RL_D}} de nDCG@10 vale {{LAT_X}} vezes mais latência? Para um assistente interativo em CPU, provavelmente não. Para indexação em lote, com GPU ou com um reranker via API, provavelmente sim.</p>
+  <p>Nas 25 perguntas do v1 a estimativa é parecida ({{RL_V1_D}}), mas o intervalo ({{RL_V1_LO}} a {{RL_V1_HI}}) ainda inclui o zero. Os dados são compatíveis com um efeito pequeno que 25 perguntas não conseguiam separar do ruído, mas a maior parte da evidência vem das perguntas sintéticas. Confirmar com perguntas reais continua necessário.</p>
+  <h3>E o custo em tempo</h3>
+  <p>Os tempos do v2 são a <strong>mediana da etapa de reranking</strong>: só a chamada do modelo sobre os 20 candidatos do híbrido, medida uma vez por pergunta durante o pooling, numa VPS compartilhada de 2 vCPU, sem GPU. Deu <strong>{{LAT_RR}} s para o pesado e {{LAT_LITE}} s para o leve</strong>. As etapas anteriores (BM25, embedding da pergunta, busca vetorial e fusão) somam cerca de {{LAT_UP}} s de mediana. Esses números não são o tempo ponta a ponta do v1, que incluía a geração da resposta, e não devem ser comparados diretamente com ele.</p>
+  <p class="callout">Pergunta prática: {{RL_D}} de nDCG@10 vale uma etapa de reranking cerca de {{LAT_X}} vezes mais lenta? Para um assistente interativo em CPU, provavelmente não. Com GPU, em lote, ou com um reranker via API, a conta é outra. A medição é única e serve para ordem de grandeza.</p>
 
-  <h2>🔄 Dúvida 2: o híbrido é melhor que o vetor? Não, ficou pior</h2>
-  <p class="lead">No v1 o híbrido tinha {{V1_HYB}} e o vetor {{V1_VEC}}, uma diferença que não se sustentava. No v2 a ordem se inverteu e a diferença ficou clara: vetor {{V2_VEC}}, híbrido {{V2_HYB}} ({{VH_D}}, intervalo de {{VH_LO}} a {{VH_HI}}).</p>
-  {{CHART_CATEGORY}}
-  <p>O gráfico mostra onde isso acontece. Nas <strong>perguntas diretas</strong>, o BM25 cai para {{BM25_DIR}}: a pergunta em português descreve com outras palavras o que o trecho em inglês diz, e quase nenhuma palavra coincide. O RRF soma esse ruído à boa lista do vetor, e o híbrido perde {{VH_DIR}} para o vetor nesse grupo. Nas perguntas de <strong>termos exatos</strong>, onde o BM25 funciona, híbrido e vetor empatam ({{VH_LEX}}).</p>
-  <p>O primeiro artigo já mostrava o mecanismo nas perguntas relacionais: <strong>o RRF não sabe quando um dos lados é ruído</strong>. Ele dá o mesmo peso às duas listas. Com mais perguntas diretas no conjunto, esse efeito passou a dominar a média.</p>
-  <p>E o reranker leve? Ele parte do top-20 do híbrido e recupera boa parte do estrago, mas termina empatado com o vetor puro ({{LV_D}}, intervalo de {{LV_LO}} a {{LV_HI}}). Só o reranker pesado supera o vetor.</p>
-
-  <h3>Um viés que pode ter pesado aqui</h3>
-  <p>As perguntas novas foram escritas por um modelo de linguagem lendo um trecho em inglês e redigindo a pergunta em português. Esse processo tende a parafrasear, em vez de copiar termos do trecho, e paráfrase é o pior caso para o BM25. Pessoas reais costumam copiar o nome do erro ou da função que estão vendo. Então a queda do híbrido pode estar exagerada em relação a um tráfego real. Não acho que a inverta: nas 25 perguntas do v1, escritas por mim, o híbrido também não superava o vetor.</p>
+  <h2>🔄 Dúvida 2: híbrido ou vetor? Depende de como as perguntas foram escritas</h2>
+  <p class="lead">No conjunto ampliado, o vetor ({{V2_VEC}}) superou o híbrido ({{V2_HYB}}) por {{VH_D}}, IC 95% de {{VH_LO}} a {{VH_HI}}, significativo na análise primária e também com agrupamento por documento ({{VH_C_LO}} a {{VH_C_HI}}). Esse resultado vale para este conjunto, majoritariamente sintético. Ele não mostra que o vetor seja melhor em geral.</p>
+  <p>Separando por origem:</p>
+  <ul>
+    <li><strong>Nas 25 perguntas do v1</strong> (escritas por mim): vetor − híbrido = {{VH_V1}}, IC de {{VH_V1_LO}} a {{VH_V1_HI}}. O híbrido segue ligeiramente à frente, sem conclusão.</li>
+    <li><strong>Nas {{N_NEW_ANS}} sintéticas</strong>: {{VH_V2}}, IC de {{VH_V2_LO}} a {{VH_V2_HI}}.</li>
+  </ul>
+  <p>A mistura de categorias é praticamente a mesma nas duas origens (40% diretas, 40% de termos exatos, 20% relacionais). A mudança não vem da proporção de cada tipo, e sim de diferenças <em>dentro</em> de cada tipo:</p>
+  {{CHART_ORIGIN}}
+  {{TABLE_ORIGIN}}
+  <p>A coluna "sobreposição lexical" é a fração dos termos da pergunta, segundo o tokenizador do próprio BM25, que aparece nos trechos nota 2 daquela pergunta. Ela mede quanto a pergunta reaproveita palavras do texto que a responde, que é o que o BM25 precisa. O que ela mostra:</p>
+  <ul>
+    <li><strong>Termos exatos:</strong> as minhas perguntas reaproveitam mais termos ({{OV_V1_LEX}} contra {{OV_V2_LEX}}), e o BM25 vai muito melhor nelas ({{BM25_V1_LEX}} contra {{BM25_V2_LEX}}). Nas minhas, o híbrido ganha do vetor; nas sintéticas, empatam.</li>
+    <li><strong>Diretas sintéticas:</strong> o BM25 não acha nenhum trecho relevante no top-10 em {{Z_V2_DIR}} das perguntas (nDCG@10 médio de {{BM25_V2_DIR}}).</li>
+    <li><strong>O mecanismo:</strong> nas perguntas sintéticas em que o BM25 não acha nada relevante, o vetor supera o híbrido por {{VH_BM25_ZERO}} em média. Quando o BM25 acha algo, a diferença cai para {{VH_BM25_FINDS}}. O RRF dá o mesmo peso às duas listas e não sabe quando uma delas é só ruído.</li>
+  </ul>
+  <p>Um teste exploratório que embaralha a origem das perguntas dentro de cada categoria dá, para a diferença entre origens em (vetor − híbrido), {{PERM_GAP}} com p = {{PERM_P}}. É um indício de que o efeito vem da origem, não só do acaso. Mas são apenas 25 perguntas do lado do v1.</p>
+  <p class="callout">Leitura honesta: o processo de geração tende a parafrasear o trecho em inglês em vez de copiar seus termos, e isso prejudica sistematicamente o BM25 e, por tabela, o híbrido. O aumento da amostra sozinho não explica a inversão. Para saber o que vale no seu sistema, valide com perguntas reais de usuários, que costumam copiar o nome do erro, da função ou do parâmetro.</p>
 
   <h2>🚀 O que muda na recomendação</h2>
-  <p class="lead">Para perguntas em português sobre documentação em inglês: busca vetorial multilíngue como base, e um reranker forte se a latência permitir.</p>
+  <p class="lead">Para perguntas em português sobre documentação em inglês, a busca vetorial multilíngue continua sendo a base mais segura. O reranker pesado traz ganho, se a latência permitir.</p>
   <ul>
-    <li><strong>O ponto de partida continua sendo o vetor</strong>, com um modelo multilíngue. Neste cenário ele é a estratégia simples mais forte.</li>
-    <li><strong>Não adicione BM25 com RRF por padrão.</strong> Só se o seu tráfego tiver muitas perguntas com identificadores, e meça antes. Uma fusão com pesos, ou que use o BM25 só quando ele encontra algo forte, é um próximo teste natural.</li>
-    <li><strong>Se for usar reranker, o pesado é o que entrega ganho real</strong>, desde que haja GPU ou que a latência não importe. O leve, em CPU, não paga o próprio custo frente ao vetor puro.</li>
-    <li><strong>Para avaliar com LLM como juiz, faça um piloto contra notas humanas antes.</strong> Neste caso o modelo mais barato foi o melhor juiz, e julgar todos os pares custou US$ {{USD_FULL}}.</li>
+    <li><strong>O vetor é o ponto de partida.</strong> Nos dois conjuntos ele ficou perto ou acima do híbrido, por uma fração do trabalho.</li>
+    <li><strong>BM25 com RRF depende do seu tráfego.</strong> Com perguntas que copiam identificadores, ele ajudou (minhas perguntas de termos exatos). Com perguntas parafraseadas, atrapalhou. Meça com as suas perguntas. Uma fusão com pesos, ou que só use o BM25 quando ele encontra algo forte, é o próximo teste natural.</li>
+    <li><strong>O reranker pesado trouxe ganho consistente neste benchmark</strong>, mas custa caro em CPU. O leve não superou o vetor puro.</li>
+    <li><strong>Antes de usar um LLM como juiz, faça um piloto contra notas humanas.</strong> Aqui o modelo mais barato concordou mais. Julgar os {{PAIRS_LLM}} pares custou US$ {{USD_FULL}}; os dois pilotos, mais US$ {{USD_PILOTS}}; total de US$ {{USD_TOTAL}} (cerca de R$ {{BRL_TOTAL}}).</li>
   </ul>
 
   <h3>Limitações</h3>
   <ul>
-    <li>As perguntas novas foram escritas por LLM a partir de trechos, não vieram de usuários reais.</li>
-    <li>O gabarito das novas é de um juiz LLM com kappa {{K_LUNA}}, generoso nas notas. Uma amostra de 300 pares está em revisão humana.</li>
-    <li>Um modelo de embedding só (BGE-M3) e um corpus só. O resultado do RRF depende de quão ruim o BM25 é no seu cenário.</li>
-    <li>Latência medida uma vez por pergunta, numa VPS compartilhada. Serve para ordem de grandeza.</li>
-    <li>O v2 mediu só a recuperação. A geração e o Ragas não foram refeitos.</li>
+    <li><strong>Perguntas sintéticas:</strong> {{N_NEW_ANS}} das {{N2}} perguntas com resposta foram geradas por LLM a partir de trechos do corpus. Não representam tráfego real e, como a análise por origem indica, desfavorecem o BM25.</li>
+    <li><strong>Gabarito das novas por juiz LLM:</strong> kappa {{K_LUNA}} contra as minhas notas, com tendência a notas altas. A revisão humana da amostra de {{REVIEW_N}} pares está pendente.</li>
+    <li><strong>Um corpus e um modelo de embedding (BGE-M3).</strong> O efeito do RRF depende de quão bem o BM25 funciona no seu cenário.</li>
+    <li><strong>Dependência entre perguntas:</strong> a análise agrupada por documento cobre parte dela; a correlação entre perguntas do mesmo tema não foi modelada.</li>
+    <li><strong>Latência:</strong> medida uma vez por pergunta, só na etapa de reranking, numa VPS compartilhada. Serve como ordem de grandeza, não como benchmark operacional.</li>
+    <li><strong>O v2 mediu só a recuperação:</strong> geração e Ragas não foram refeitos.</li>
+    <li><strong>Tamanho de amostra:</strong> {{N2}} perguntas foi o suficiente para separar os dois rerankers neste conjunto. Não é um número universal: depende do tamanho do efeito e da variação entre perguntas.</li>
   </ul>
 
   <h2>🔁 Reproduza</h2>
-  <p>Perguntas (<code>questions_v2.yaml</code>), gabarito com a origem de cada nota (<code>judgments_v2.yaml</code>), rankings, métricas e bootstrap estão no <a href="https://github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank"><strong>repositório</strong></a>. Métricas e intervalos rodam em segundos a partir dos arquivos, sem banco, modelo ou API. O juiz LLM (<code>scripts/judge_pool.py</code>) tem teto de gasto obrigatório e um modo de concordância para medir o juiz antes de confiar nele.</p>
+  <p>Perguntas (<code>questions_v2.yaml</code>), gabarito com a origem de cada nota (<code>judgments_v2.yaml</code>), rankings, métricas, testes estatísticos e a análise por origem estão no <a href="https://github.com/wagnerfjr/lab-rag-bm25-vector-hybrid-rerank"><strong>repositório</strong></a>.</p>
+  <ul>
+    <li><code>scripts/bootstrap_v2.py</code> refaz as análises primária, secundária e de sensibilidade em cerca de um minuto, sem banco, modelo ou API.</li>
+    <li><code>tests/test_paired_stats.py</code> testa o método estatístico.</li>
+    <li>O juiz LLM (<code>scripts/judge_pool.py</code>) tem teto de gasto obrigatório e um modo de concordância para medir o juiz antes de confiar nele.</li>
+  </ul>
 
   <footer>LAB01 v2 · gráficos e tabelas gerados de <code>results/*.json</code> por <code>scripts/build_site_v2.py</code></footer>
 </main>

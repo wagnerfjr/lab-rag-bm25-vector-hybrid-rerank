@@ -88,7 +88,10 @@ def main():
         "version": "v2",
         "judged_by": f"Q01–Q30: gabarito v1 (autor) casado por content_hash; demais: LLM "
                      f"({json.loads(JUDGE.read_text(encoding='utf-8').splitlines()[-1]).get('model', '?')}) "
-                     f"com a mesma rubrica; amostra revisada pelo autor (review_sample_v2.md)",
+                     f"com a mesma rubrica, validado em piloto contra as notas do autor (Q01–Q30)",
+        "human_review": {"status": "pendente", "sample_size": args.sample, "sample_seed": 20261211,
+                         "note": "amostra estratificada de pares julgados pelo LLM gerada para revisão do autor; "
+                                 "nenhuma correção humana incorporada a este gabarito ainda"},
         "rubric": {2: "contém a resposta ou parte central dela", 1: "parcial / apoio (ajuda, mas sozinho não responde)",
                    0: "irrelevante (inclui chunk de OUTRO sistema quando a pergunta restringe o sistema)"},
         "method": "pooling TREC: top-10 de cada uma das 5 estratégias + sementes (seed_phrases); chunks fora do "

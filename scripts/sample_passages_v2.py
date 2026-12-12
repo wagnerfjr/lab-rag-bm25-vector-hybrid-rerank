@@ -84,7 +84,8 @@ def main() -> None:
         if ws:
             pool[did] = ws
 
-    # 1 trecho por documento; o resto vai para os documentos maiores (proporcional ao nº de janelas)
+    # 1 trecho por documento; o resto vai em rodízio para os documentos com MAIS janelas (ordem decrescente),
+    # +1 por documento por volta. Com 135 docs e 180 trechos: os 45 maiores recebem 1 a mais (não é proporcional).
     alloc = {did: 1 for did in pool}
     extra = N_SINGLE - len(alloc)
     weights = sorted(pool, key=lambda d: -len(pool[d]))

@@ -20,6 +20,8 @@
 !/database/
 !/src/
 !/scripts/
+!/tests/
+!/REVISAO_V2.md
 
 !/.github/
 /.github/*
@@ -70,6 +72,8 @@
 !/results/judge_v2.usage.jsonl
 !/results/judge_v2_agreement_luna.json
 !/results/judge_v2_agreement_sol.json
+!/results/origin_analysis_v2.json
+!/results/origin_analysis_v2.md
 
 # nunca, mesmo dentro de pastas liberadas
 .env
